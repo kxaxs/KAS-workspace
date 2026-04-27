@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KAS-Бухгалтерия</string>
+    <string name="title_activity_main">KAS-Бухгалтерия</string>
+    <string name="package_name">ru.kas.buhgalteriya</string>
+    <string name="custom_url_scheme">ru.kas.buhgalteriya</string>
+</resources>
