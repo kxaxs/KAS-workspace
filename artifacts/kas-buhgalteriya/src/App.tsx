@@ -61,6 +61,7 @@ const PAYROLL_TYPES = [
   { id: 'payout', label: 'Выплата' },
 ]
 const BACK_EXIT_DELAY = 2000
+const BACK_LAYER_COOLDOWN = 700
 const BACK_DEBOUNCE = 220
 
 const STORAGE_KEYS = {
@@ -1742,54 +1743,12 @@ export default function App() {
   const backHandlerRef = useRef(null)
   const lastBackAtRef = useRef(0)
   const backHintTimerRef = useRef(null)
+  const lastLayerCloseAtRef = useRef(0)
   const lastPopstateAtRef = useRef(0)
-
-  const resetBackExitGesture = (hideHint = true) => {
-    lastBackAtRef.current = 0
-    if (hideHint) setBackHint(false)
-    if (typeof window !== 'undefined') {
-      window.clearTimeout(backHintTimerRef.current)
-    }
-  }
-
-  const goDashboardFromBack = () => {
-    setTabDirection('right')
-    setActiveTab('dashboard')
-  }
 
   const closeTopLayerForBack = () => {
     if (confirmData.isOpen) {
       setConfirmData((prev) => ({ ...prev, isOpen: false }))
-      return true
-    }
-
-    if (isDatePickerOpen) {
-      setIsDatePickerOpen(false)
-      return true
-    }
-
-    if (isTimePickerOpen) {
-      setIsTimePickerOpen(false)
-      return true
-    }
-
-    if (isCalendarOpen) {
-      setIsCalendarOpen(false)
-      return true
-    }
-
-    if (reportRangeEditing) {
-      setReportRangeEditing(null)
-      return true
-    }
-
-    if (customRangeEditing) {
-      setCustomRangeEditing(null)
-      return true
-    }
-
-    if (reportFilterPanel) {
-      setReportFilterPanel(null)
       return true
     }
 
@@ -1803,61 +1762,42 @@ export default function App() {
       return true
     }
 
-    if (saleDetailsId) {
-      setSaleDetailsId(null)
-      return true
-    }
-
     if (reportDrillItem) {
       setReportDrillItem(null)
       return true
     }
 
-    if (isStatsBreakdownOpen) {
-      setIsStatsBreakdownOpen(false)
-      return true
-    }
-
-    if (isStatsChartOpen) {
+    if (isStatsOpen || isStatsChartOpen || isStatsBreakdownOpen) {
       setIsStatsChartOpen(false)
-      return true
-    }
-
-    if (isStatsOpen) {
+      setIsStatsBreakdownOpen(false)
       setIsStatsOpen(false)
       if (activeTab !== 'dashboard') {
-        goDashboardFromBack()
+        setTabDirection('right')
+        setActiveTab('dashboard')
       }
       return true
     }
 
-    if (isModalOpen) {
+    const hasOpenLayer =
+      saleDetailsId ||
+      isModalOpen ||
+      isProcModalOpen ||
+      isClientModalOpen ||
+      isClientHistoryOpen ||
+      isCalendarScreenOpen ||
+      activeTab !== 'dashboard'
+
+    if (hasOpenLayer) {
+      setSaleDetailsId(null)
       setIsModalOpen(false)
-      return true
-    }
-
-    if (isProcModalOpen) {
       setIsProcModalOpen(false)
-      return true
-    }
-
-    if (isClientModalOpen) {
       setIsClientModalOpen(false)
-      return true
-    }
-
-    if (isClientHistoryOpen) {
       setIsClientHistoryOpen(false)
-      return true
-    }
-
-    if (isCalendarScreenOpen) {
       setIsCalendarScreenOpen(false)
-      return true
-    }
-
-    if (activeTab !== 'dashboard') {
-      goDashboardFromBack()
+      if (activeTab !== 'dashboard') {
+        setTabDirection('right')
+        setActiveTab('dashboard')
+      }
       return true
     }
 
@@ -1866,7 +1806,10 @@ export default function App() {
 
   const handleBackNavigation = () => {
     if (closeTopLayerForBack()) {
-      resetBackExitGesture()
+      setBackHint(false)
+      lastBackAtRef.current = 0
+      lastLayerCloseAtRef.current = Date.now()
+      window.clearTimeout(backHintTimerRef.current)
       return false
     }
 
@@ -1880,24 +1823,26 @@ export default function App() {
       !isClientModalOpen &&
       !isClientHistoryOpen &&
       !isCalendarScreenOpen &&
-      !isDatePickerOpen &&
-      !isTimePickerOpen &&
-      !isCalendarOpen &&
-      !reportRangeEditing &&
-      !customRangeEditing &&
-      !reportFilterPanel &&
-      !showClientSuggestions &&
-      !showStatsClientSuggestions &&
       !saleDetailsId &&
       !reportDrillItem &&
       !confirmData.isOpen
 
     if (!isCleanDashboard) {
-      resetBackExitGesture()
+      lastBackAtRef.current = 0
       return false
     }
 
     const now = Date.now()
+
+    if (now - lastLayerCloseAtRef.current < BACK_LAYER_COOLDOWN) {
+      lastBackAtRef.current = 0
+      setBackHint(true)
+      window.clearTimeout(backHintTimerRef.current)
+      backHintTimerRef.current = window.setTimeout(() => {
+        setBackHint(false)
+      }, BACK_EXIT_DELAY)
+      return false
+    }
 
     if (
       lastBackAtRef.current > 0 &&
@@ -2424,7 +2369,7 @@ export default function App() {
       label: cat,
       value: map.get(cat) || 0,
       color: categoryPalette[cat] || '#6B5BAE',
-    }))
+    })).filter(item => item.value > 0)
     const total = items.reduce((sum, item) => sum + item.value, 0)
     return { items, total }
   }, [reportFilteredSales, reportGroupBy, reportServices, reportCategories])
@@ -2444,7 +2389,8 @@ export default function App() {
     const showCount = reportGroupBy !== 'category'
     const escape = (val) => {
       const str = String(val ?? '')
-      if (/[;"\n\r]/.test(str)) {
+      if (/[;"
+]/.test(str)) {
         return `"${str.replace(/"/g, '""')}"`
       }
       return str
@@ -2780,7 +2726,9 @@ export default function App() {
   const [tabDirection, setTabDirection] = useState(null)
 
   const goToTab = (next, direction = null) => {
-    resetBackExitGesture()
+    lastBackAtRef.current = 0
+    setBackHint(false)
+    window.clearTimeout(backHintTimerRef.current)
     if (next === 'stats') {
       setIsCalendarScreenOpen(false)
       setTabDirection(direction)
@@ -2839,9 +2787,7 @@ export default function App() {
 
   const handleStatsClose = () => {
     setIsStatsOpen(false)
-    resetBackExitGesture()
     if (activeTab === 'stats') {
-      setTabDirection('right')
       setActiveTab('dashboard')
     }
   }
@@ -3257,16 +3203,9 @@ export default function App() {
         <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => {
-              setIsCalendarScreenOpen(false)
-              setIsStatsOpen(false)
-              setIsStatsChartOpen(false)
-              setIsStatsBreakdownOpen(false)
-              setReportDrillItem(null)
-              resetBackExitGesture()
-              setTabDirection(null)
+            onClick={() =>
               setActiveTab((prev) => (prev === 'settings' ? 'dashboard' : 'settings'))
-            }}
+            }
             className="rounded-2xl bg-white/5 p-3 text-gray-400 transition-all active:scale-95"
           >
             <Settings size={20} />
@@ -4479,6 +4418,7 @@ export default function App() {
         isOpen={isStatsOpen}
         onClose={handleStatsClose}
         title="Статистика"
+        layerClass="z-30"
         headerActions={
           <button
             type="button"
@@ -4490,7 +4430,7 @@ export default function App() {
           </button>
         }
       >
-        <div className="-mx-4 space-y-4 pb-10">
+        <div className="-mx-4 space-y-4 pb-24">
           <div className="space-y-1.5">
             <p className="px-1 text-[9px] font-black uppercase tracking-widest text-gray-500">
               Фильтр клиента
@@ -5302,6 +5242,8 @@ export default function App() {
                           key={idx}
                           d={d}
                           fill={item.color}
+                          stroke={item.color}
+                          strokeWidth={1}
                           fillRule="evenodd"
                           onClick={() => setReportDrillItem(item)}
                           style={{ cursor: 'pointer' }}
@@ -5340,30 +5282,25 @@ export default function App() {
                         key={item.label}
                         type="button"
                         onClick={() => setReportDrillItem(item)}
-                        className="flex min-h-[4.25rem] w-full items-start gap-2 overflow-hidden rounded-xl bg-white/5 px-2.5 py-2 text-left transition active:scale-[0.99]"
+                        className="grid min-h-[58px] w-full grid-cols-[0.75rem,minmax(0,1fr)] items-start gap-2 overflow-hidden rounded-xl bg-white/5 px-2.5 py-2 text-left transition active:scale-[0.99]"
                       >
                         <span
-                          className="mt-0.5 h-2.5 w-2.5 flex-shrink-0 rounded-sm"
+                          className="mt-1 h-3 w-3 rounded-sm"
                           style={{ backgroundColor: item.color }}
                         />
-                        <div className="flex min-w-0 flex-1 flex-col gap-0.5 leading-tight">
+                        <div className="min-w-0 overflow-hidden leading-tight">
                           <div
-                            className="break-words text-[9px] font-bold uppercase leading-[1.15] text-white/70"
-                            style={{
-                              display: '-webkit-box',
-                              WebkitBoxOrient: 'vertical',
-                              WebkitLineClamp: 2,
-                              overflow: 'hidden',
-                            }}
+                            className="truncate text-[10px] font-bold uppercase tracking-wide text-white/70"
+                            title={item.label}
                           >
                             {item.label}
                           </div>
-                          <div className="flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-0.5">
-                            <span className="min-w-0 font-mono text-[10px] font-black leading-tight text-white">
+                          <div className="mt-1 flex min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap">
+                            <span className="min-w-0 truncate font-mono text-[11px] font-black text-white">
                               {item.value.toLocaleString()} {CURRENCY}
                             </span>
                             {showCount && (
-                              <span className="font-mono text-[9px] font-bold leading-tight text-white/55">
+                              <span className="flex-shrink-0 font-mono text-[9px] font-bold text-white/55">
                                 · {item.count} {countSuffix}
                               </span>
                             )}
@@ -5872,4 +5809,6 @@ export default function App() {
 
     </div>
   )
+}
+
 }
