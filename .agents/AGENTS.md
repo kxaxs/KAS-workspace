@@ -37,3 +37,27 @@ Naming convention: `<project-name>-debug.apk` or `<project-name>-release.apk`
 5. Осознанно общее (не разделять без явной просьбы пользователя):
    pnpm-воркспейс (catalog-зависимости; изменения `pnpm-lock.yaml` коммитятся
    в КОРНЕВОЙ репозиторий отдельным коммитом) и папка `downloads/` для готовых APK.
+
+## Сборка PWA для хостинга (Netlify)
+
+Сайт KAS-aktive: https://adorable-bavarois-d05117.netlify.app/
+
+Правильный порядок (ВСЕГДА, без исключений):
+
+1. `npm run build:hosting` внутри `artifacts/KAS-aktive`
+   (= `vite build --mode pwa` + `scripts/make-hosting-zip.mjs`).
+2. Скрипт сам копирует `build-pwa` → `build-for-hosting`, пакует zip через
+   `tar.exe` (bsdtar, пути через прямой слэш), ВАЛИДИРУЕТ записи (никаких
+   backslash) и кладёт результат в `downloads/kas-aktive-pwa-<version>.zip`.
+3. Загрузка в Netlify: zip из `downloads/` или drag&drop папки
+   `build-for-hosting`.
+4. После деплоя проверить: `GET /assets/<js-файл-из-index.html>` должен
+   отдавать `content-type: application/javascript`, а НЕ `text/html`.
+
+СТРОГО ЗАПРЕЩЕНО: `Compress-Archive` и `[System.IO.Compression.ZipFile]`
+для hosting-zip — они пишут пути записей с backslash (`assets\file.js`),
+Netlify распаковывает их в плоские файлы с литеральным backslash в имени.
+В итоге на сервере нет папки `assets/`, SPA-rewrite `_redirects` отдаёт
+index.html вместо JS → белый экран сайта.
+(Инцидент 28.09.2026: именно так был сломан деплой v1.0.10.)
+Правило распространяется на hosting-zip ЛЮБОГО проекта воркспейса.
