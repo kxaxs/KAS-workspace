@@ -40,10 +40,15 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { App as CapApp } from "@capacitor/app";
 
-import { APP_ID, SALON_SERVICES_CATEGORY, SALON_PAYROLL_CATEGORY, LEGACY_SALON_CATEGORY, HOME_CATEGORY, KALYM_CATEGORY, CATEGORIES, MARKED_CATEGORIES, CATEGORY_DOT_COLOR, CURRENCY, WEEK_DAYS, PAYROLL_TYPES, BACK_EXIT_DELAY, BACK_LAYER_COOLDOWN, BACK_DEBOUNCE, STORAGE_KEYS, setCapacitorAppRef, exitApp, padNumber, toDateKey, parseDateKey, getToday, getCurrentTime, getExportFileName, formatDate, formatLongDate, formatMonthLabel, shiftMonth, getMonthDays, getSaleDateTime, sortSalesByDateTimeDesc, getPeriodRangeLabel, inferRegisteredAt, normalizeSaleCategory, getPayrollType, normalizeSales, getSaleDisplayName, normalizeClients, normalizeProcedures, getInitialSaleState, getSaleTurnover, getSaleAccrual, getSaleSalonCleanIncome, getSaleIncome, getSaleAnalyticsIncome, getSaleCardAmount, RU_MONTHS_FULL, RU_MONTHS_SHORT, RU_WEEKDAYS, formatHeaderDate, isoToDDMMYYYY, ddmmyyyyToIso } from "./lib/app-core";
+import { APP_ID, SALON_SERVICES_CATEGORY, SALON_PAYROLL_CATEGORY, LEGACY_SALON_CATEGORY, HOME_CATEGORY, KALYM_CATEGORY, CATEGORIES, MARKED_CATEGORIES, CATEGORY_DOT_COLOR, CURRENCY, WEEK_DAYS, PAYROLL_TYPES, BACK_EXIT_DELAY, BACK_LAYER_COOLDOWN, BACK_DEBOUNCE, STORAGE_KEYS, exitApp, padNumber, toDateKey, parseDateKey, getToday, getCurrentTime, getExportFileName, formatDate, formatLongDate, formatMonthLabel, shiftMonth, getMonthDays, getSaleDateTime, sortSalesByDateTimeDesc, getPeriodRangeLabel, inferRegisteredAt, normalizeSaleCategory, getPayrollType, normalizeSales, getSaleDisplayName, normalizeClients, normalizeProcedures, getInitialSaleState, getSaleTurnover, getSaleAccrual, getSaleSalonCleanIncome, getSaleIncome, getSaleAnalyticsIncome, getSaleCardAmount, RU_MONTHS_FULL, RU_MONTHS_SHORT, RU_WEEKDAYS, formatHeaderDate, isoToDDMMYYYY, ddmmyyyyToIso } from "./lib/app-core";
 import { DatePickerDialog, TimePickerDialog, BottomSheet, CalendarPicker, ConfirmDialog, NavBtn, AppNav, MonthCalendar, SaleCard, SaleDetailsSheet, InlineDatePickerCard } from './components/ui-core';
+import { useAutosave } from "./hooks/useAutosave";
+import { useBackListener } from "./hooks/useBackListener";
+import { useReminders } from "./hooks/useReminders";
+import { useBackupIO } from "./hooks/useBackupIO";
+import { useStatsData } from "./hooks/useStatsData";
+import { calculateStats, getReportSaleAmount } from "./lib/stats";
 export default function App() {
   const activeTab = useAppStore(s => s.activeTab);
   const setActiveTab = useAppStore(s => s.setActiveTab);
@@ -55,108 +60,13 @@ export default function App() {
   const setClients = useAppStore(s => s.setClients);
   const isStoreReady = useAppStore(s => s.isStoreReady);
   const initStore = useAppStore(s => s.initStore);
+  const storageFailed = useAppStore(s => s.storageFailed);
 
   useEffect(() => {
     initStore();
   }, []);
 
-  const storeDataRef = useRef({ sales, procedures, clients });
-  useEffect(() => {
-    storeDataRef.current = { sales, procedures, clients };
-  }, [sales, procedures, clients]);
-
-  useEffect(() => {
-    if (!isStoreReady) return;
-
-    const performAutosave = async () => {
-      try {
-        const isCapacitorNative =
-          typeof window !== "undefined" &&
-          (window as any).Capacitor?.isNativePlatform?.();
-        if (!isCapacitorNative) return;
-
-        const today = getToday();
-        const lastAutosave = localStorage.getItem("kas_last_autosave");
-        if (lastAutosave === today) return; // Уже сохраняли сегодня
-
-        const [{ Filesystem, Directory, Encoding }] = await Promise.all([
-          import("@capacitor/filesystem")
-        ]);
-
-        const { sales, procedures, clients } = storeDataRef.current;
-        const data = JSON.stringify({ sales, procedures, clients }, null, 2);
-
-        const d = new Date();
-        const yy = String(d.getFullYear()).slice(-2);
-        const mm = padNumber(d.getMonth() + 1);
-        const dd = padNumber(d.getDate());
-        const hh = padNumber(d.getHours());
-        const min = padNumber(d.getMinutes());
-        const fileName = `auto${yy}.${mm}.${dd}-${hh}.${min}.json`;
-
-        const dirPath = "KAS-БУХГАЛТЕРИЯ";
-
-        try {
-          await Filesystem.mkdir({
-            path: dirPath,
-            directory: Directory.Documents,
-            recursive: true,
-          });
-        } catch (e) {
-          // Игнорируем, если папка уже существует
-        }
-
-        await Filesystem.writeFile({
-          path: `${dirPath}/${fileName}`,
-          data,
-          directory: Directory.Documents,
-          encoding: Encoding.UTF8,
-        });
-
-        const result = await Filesystem.readdir({
-          path: dirPath,
-          directory: Directory.Documents,
-        });
-
-        const backups = result.files
-          .filter(
-            (f) =>
-              f.name.startsWith("auto") &&
-              f.name.endsWith(".json")
-          )
-          .sort((a, b) => b.name.localeCompare(a.name));
-
-        if (backups.length > 3) {
-          for (let i = 3; i < backups.length; i++) {
-            await Filesystem.deleteFile({
-              path: `${dirPath}/${backups[i].name}`,
-              directory: Directory.Documents,
-            });
-          }
-        }
-
-        localStorage.setItem("kas_last_autosave", today);
-        console.log("Autosave completed:", fileName);
-      } catch (err) {
-        console.error("Autosave failed:", err);
-      }
-    };
-
-    performAutosave();
-
-    const appStateListener = CapApp.addListener(
-      "appStateChange",
-      ({ isActive }) => {
-        if (isActive) {
-          performAutosave();
-        }
-      }
-    );
-
-    return () => {
-      appStateListener.then((l) => l.remove()).catch(() => {});
-    };
-  }, [isStoreReady]);
+  useAutosave({ isStoreReady, storageFailed, sales, procedures, clients });
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isClientModalOpen, setIsClientModalOpen] = useState(false);
@@ -251,7 +161,6 @@ export default function App() {
     } catch { return 0; }
   });
   const [notifPendingId, setNotifPendingId] = useState(null);
-  const [prevFiredSaleId, setPrevFiredSaleId] = useState(null);
   const [newClientName, setNewClientName] = useState("");
   const [newClientRegistrationDate, setNewClientRegistrationDate] =
     useState(getToday());
@@ -301,11 +210,9 @@ export default function App() {
   const procNameRef = useRef(null);
   const procPriceRef = useRef(null);
   const procIncomeRef = useRef(null);
-  const backHandlerRef = useRef(null);
   const lastBackAtRef = useRef(0);
   const backHintTimerRef = useRef(null);
   const lastLayerCloseAtRef = useRef(0);
-  const lastPopstateAtRef = useRef(0);
 
   const closeTopLayerForBack = () => {
     if (confirmData.isOpen) {
@@ -448,68 +355,12 @@ export default function App() {
     return false;
   };
 
-  useEffect(() => {
-    backHandlerRef.current = handleBackNavigation;
-  });
-
-  useEffect(() => {
-    let isNative = false;
-    try {
-      if (window?.Capacitor?.isNativePlatform?.()) {
-        isNative = true;
-      }
-    } catch (e) {}
-
-    const pushBackState = () => {
-      if (!isNative) {
-        window.history.pushState({ kasBack: true }, "");
-      }
-    };
-
-    pushBackState();
-
-    const handlePopState = () => {
-      if (isNative) return;
-      const now = Date.now();
-      if (now - lastPopstateAtRef.current < BACK_DEBOUNCE) {
-        pushBackState();
-        return;
-      }
-      lastPopstateAtRef.current = now;
-      const shouldExit = backHandlerRef.current?.() === true;
-      if (!shouldExit) pushBackState();
-    };
-
-    if (!isNative) {
-      window.addEventListener("popstate", handlePopState);
-    }
-
-    let removeCapListener: (() => void) | null = null;
-
-    if (isNative) {
-      setCapacitorAppRef(CapApp);
-      const subPromise = CapApp.addListener("backButton", () => {
-        const now = Date.now();
-        if (now - lastPopstateAtRef.current < BACK_DEBOUNCE) return;
-        lastPopstateAtRef.current = now;
-        const shouldExit = backHandlerRef.current?.() === true;
-        if (shouldExit) {
-          CapApp.exitApp();
-        }
-      });
-      removeCapListener = () => {
-        subPromise.then((sub: any) => sub.remove?.()).catch(() => {});
-      };
-    }
-
-    return () => {
-      removeCapListener?.();
-      if (!isNative) {
-        window.removeEventListener("popstate", handlePopState);
-      }
+  const { backHandlerRef, lastPopstateAtRef } = useBackListener(
+    handleBackNavigation,
+    () => {
       window.clearTimeout(backHintTimerRef.current);
-    };
-  }, []);
+    },
+  );
 
   useEffect(() => {
     if (
@@ -563,14 +414,6 @@ export default function App() {
 
 
   useEffect(() => {
-    try { localStorage.setItem("kas_notif_enabled", notifEnabled ? "1" : "0"); } catch {}
-  }, [notifEnabled]);
-
-  useEffect(() => {
-    try { localStorage.setItem("kas_notif_minutes", String(notifMinutes)); } catch {}
-  }, [notifMinutes]);
-
-  useEffect(() => {
     try { localStorage.setItem("kas_dashPeriodEnabled", dashPeriodEnabled ? "true" : "false"); } catch {}
   }, [dashPeriodEnabled]);
 
@@ -578,85 +421,15 @@ export default function App() {
     try { localStorage.setItem("kas_dashPeriod", dashPeriod); } catch {}
   }, [dashPeriod]);
 
-  useEffect(() => {
-    const _isNative = window.Capacitor?.isNativePlatform?.();
-    const _KasPlugin = _isNative && window.Capacitor?.Plugins?.KasNotification;
-
-    if (_KasPlugin && typeof _KasPlugin.cancel === "function") {
-      try {
-        const prevIdsStr = localStorage.getItem("kas_notif_ids");
-        if (prevIdsStr) {
-          const prevIds = JSON.parse(prevIdsStr);
-          if (Array.isArray(prevIds)) {
-            prevIds.forEach(id => _KasPlugin.cancel({ id }).catch(() => {}));
-          }
-        }
-      } catch (e) {}
-    }
-
-    if (!notifEnabled || notifMinutes <= 0) {
-      try { localStorage.removeItem("kas_notif_ids"); } catch {}
-      return;
-    }
-
-    const _now = Date.now();
-    const _trigMs = notifMinutes * 60 * 1000;
-    const _toSched = sales.filter((sale) => sale.date && sale.time && !sale.isCompleted).map((sale) => {
-      try { return { ...sale, _dt: new Date(sale.date + "T" + sale.time) }; } catch { return null; }
-    }).filter((sale) => sale && Number.isFinite(sale._dt.getTime()) && sale._dt.getTime() > _now && sale._dt.getTime() - _now >= _trigMs).sort((a, b) => a._dt.getTime() - b._dt.getTime()).slice(0, 50);
-    
-    const timers = [];
-    const newScheduledIds = [];
-
-    for (const sale of _toSched) {
-      const _fireAt = sale._dt.getTime() - _trigMs;
-      if (_fireAt <= _now) continue;
-      const _id = Math.abs(String(sale.id).split("").reduce((h, ch) => (h << 5) - h + ch.charCodeAt(0) | 0, 0)) % 999000 + 1;
-      const _name = (sale.clientName || "").trim() || sale.category || "Чек";
-      
-      if (_KasPlugin && typeof _KasPlugin.schedule === "function") {
-        _KasPlugin.schedule({ id: _id, title: "⏰ Напоминание", body: "Через " + notifMinutes + " мин: " + _name, fireAt: _fireAt }).catch(() => {});
-        newScheduledIds.push(_id);
-      } else {
-        const delay = _fireAt - _now;
-        const t = setTimeout(() => {
-          if (notifEnabled && notifMinutes > 0) {
-            try { new Notification("⏰ Напоминание", { body: "Через " + notifMinutes + " мин: " + _name, icon: "./app-icon-192.png", tag: "kas-" + sale.id }); } catch {}
-          }
-        }, delay);
-        timers.push(t);
-      }
-    }
-
-    if (_KasPlugin) {
-      try { localStorage.setItem("kas_notif_ids", JSON.stringify(newScheduledIds)); } catch {}
-    }
-
-    return () => { timers.forEach((t) => clearTimeout(t)); };
-  }, [notifEnabled, notifMinutes, sales]);
-  useEffect(() => {
-    const _check = async () => {
-      const _KN = window.Capacitor?.Plugins?.KasNotification;
-      if (!_KN) return;
-      try {
-        const r = await _KN.getLastFired();
-        if (r && r.ts > 0) {
-          const _ago = Math.round((Date.now() - r.ts) / 1000);
-          if (_ago < 5 && prevFiredSaleId !== r.saleId) {
-            setPrevFiredSaleId(r.saleId);
-            const sale = sales.find((s) => String(s.id) === String(r.saleId));
-            if (sale) {
-              setSaleDetailsId(sale.id);
-              setActiveTab("dashboard");
-            }
-          }
-        }
-      } catch {}
-    };
-    _check();
-    const interval = setInterval(_check, 3000);
-    return () => clearInterval(interval);
-  }, [sales, prevFiredSaleId]);
+  const { prevFiredSaleId } = useReminders({
+    sales,
+    notifEnabled,
+    notifMinutes,
+    onOpenSale: (saleId) => {
+      setSaleDetailsId(saleId);
+      setActiveTab("dashboard");
+    },
+  });
 
   useEffect(() => {
     if (isModalOpen && !selectedSale) {
@@ -805,66 +578,42 @@ export default function App() {
       });
   }, [procedures, procedureListSearch, procSortMode]);
 
-  const filteredStatsClients = useMemo(() => {
-    const q = statsClientSearch.trim().toLowerCase();
-
-    return [...clients]
-      .sort((a, b) => a.name.localeCompare(b.name, "ru"))
-      .filter((client) => client.name.toLowerCase().includes(q));
-  }, [clients, statsClientSearch]);
-
-  const selectedClientSales = useMemo(() => {
-    if (!selectedClient) return [];
-
-    return sortSalesByDateTimeDesc(
-      sales.filter((sale) => sale.clientName === selectedClient.name),
-    );
-  }, [sales, selectedClient]);
-
-  const calculateStats = (data) => {
-    if (!Array.isArray(data)) {
-      return {
-        turnover: 0,
-        income: 0,
-        accrual: 0,
-        salonCleanIncome: 0,
-        homeIncome: 0,
-        kalymIncome: 0,
-        salonCount: 0,
-      };
-    }
-
-    return data.reduce(
-      (acc, sale) =>
-        sale.isDeferred
-          ? acc
-          : {
-              turnover: acc.turnover + getSaleTurnover(sale),
-              income: acc.income + getSaleAnalyticsIncome(sale),
-              accrual: acc.accrual + getSaleAccrual(sale),
-              salonCleanIncome:
-                acc.salonCleanIncome + (sale.category === SALON_PAYROLL_CATEGORY ? Number(sale.tips || 0) : 0),
-              homeIncome:
-                acc.homeIncome +
-                (sale.category === HOME_CATEGORY ? getSaleIncome(sale) : 0),
-              kalymIncome:
-                acc.kalymIncome +
-                (sale.category === KALYM_CATEGORY ? getSaleIncome(sale) : 0),
-              salonCount: acc.salonCount + (sale.category === SALON_SERVICES_CATEGORY ? 1 : 0),
-              tipsAmount: acc.tipsAmount + (sale.category === SALON_SERVICES_CATEGORY ? Number(sale.tips || 0) : 0),
-            },
-      {
-        turnover: 0,
-        income: 0,
-        accrual: 0,
-        salonCleanIncome: 0,
-        homeIncome: 0,
-        kalymIncome: 0,
-        salonCount: 0,
-        tipsAmount: 0,
-      },
-    );
-  };
+  const {
+    filteredStatsClients,
+    selectedClientSales,
+    statsFilteredSales,
+    periodStats,
+    reportFilteredSales,
+    reportServiceStats,
+    reportChartData,
+    reportPeriodLabel,
+    exportReportCsv,
+    reportDrillSales,
+    statsPeriodLabel,
+    statsBreakdownSales,
+    statsCalendarMarkedDates,
+  } = useStatsData({
+    sales,
+    clients,
+    procedures,
+    selectedClient,
+    selectedCategories,
+    statsClient,
+    statsClientSearch,
+    statsPeriod,
+    statsDay,
+    statsDayMonth,
+    customRange,
+    reportRange,
+    reportCategories,
+    reportClients,
+    reportServices,
+    reportGroupBy,
+    reportDrillItem,
+    reportDrillSort,
+    statsBreakdownType,
+    statsBreakdownFilter,
+  });
 
   const dashboardMonthSales = useMemo(() => {
     const now = new Date();
@@ -887,437 +636,6 @@ export default function App() {
     [dashboardMonthSales],
   );
 
-  const statsFilteredSales = useMemo(() => {
-    return sales.filter((sale) => {
-      if (sale.isDeferred) return false;
-      if (!selectedCategories.includes(sale.category)) return false;
-      if (statsClient !== "all" && sale.clientName !== statsClient)
-        return false;
-
-      const saleDate = parseDateKey(sale.date);
-      if (!saleDate) return false;
-      saleDate.setHours(0, 0, 0, 0);
-
-      if (statsPeriod === "day") {
-        return sale.date === statsDay;
-      }
-
-      if (statsPeriod === "month") {
-        return (
-          saleDate.getMonth() === statsDayMonth.getMonth() &&
-          saleDate.getFullYear() === statsDayMonth.getFullYear()
-        );
-      }
-
-      if (statsPeriod === "year") {
-        return saleDate.getFullYear() === statsDayMonth.getFullYear();
-      }
-
-      if (statsPeriod === "custom") {
-        if (!customRange.start || !customRange.end) return true;
-
-        const start = parseDateKey(customRange.start);
-        const end = parseDateKey(customRange.end);
-        if (!start || !end) return true;
-        start.setHours(0, 0, 0, 0);
-        end.setHours(0, 0, 0, 0);
-
-        return saleDate >= start && saleDate <= end;
-      }
-
-      return true;
-    });
-  }, [
-    sales,
-    selectedCategories,
-    statsClient,
-    statsPeriod,
-    customRange,
-    statsDay,
-    statsDayMonth,
-  ]);
-
-  const periodStats = useMemo(
-    () => calculateStats(statsFilteredSales),
-    [statsFilteredSales],
-  );
-
-  const reportFilteredSales = useMemo(() => {
-    return sales.filter((sale) => {
-      if (sale.isDeferred) return false;
-
-      const cats = reportCategories;
-      if (cats !== "all" && cats.size > 0 && !cats.has(sale.category))
-        return false;
-      if (cats !== "all" && cats.size === 0) return false;
-
-      const cls = reportClients;
-      if (cls !== "all") {
-        if (cls.size === 0) return false;
-        if (sale.category === SALON_PAYROLL_CATEGORY) return false;
-        if (!cls.has(sale.clientName)) return false;
-      }
-
-      const svcs = reportServices;
-      if (svcs !== "all") {
-        if (svcs.size === 0) return false;
-        if (sale.category !== SALON_SERVICES_CATEGORY) return false;
-        const items = Array.isArray(sale.items) ? sale.items : [];
-        if (!items.some((it) => svcs.has(it.name))) return false;
-      }
-
-      const saleDate = parseDateKey(sale.date);
-      if (!saleDate) return false;
-      saleDate.setHours(0, 0, 0, 0);
-
-      if (reportRange.start && reportRange.end) {
-        const start = parseDateKey(reportRange.start);
-        const end = parseDateKey(reportRange.end);
-        if (start && end) {
-          start.setHours(0, 0, 0, 0);
-          end.setHours(0, 0, 0, 0);
-          if (saleDate < start || saleDate > end) return false;
-        }
-      }
-
-      return true;
-    });
-  }, [sales, reportCategories, reportClients, reportServices, reportRange]);
-
-  const reportServiceStats = useMemo(() => {
-    const map = new Map();
-    sales.forEach((sale) => {
-      if (sale.isDeferred) return;
-      if (sale.category !== SALON_SERVICES_CATEGORY) return;
-
-      const cats = reportCategories;
-      if (cats !== "all" && !cats.has(sale.category)) return;
-
-      const cls = reportClients;
-      if (cls !== "all" && !cls.has(sale.clientName)) return;
-
-      const saleDate = parseDateKey(sale.date);
-      if (!saleDate) return;
-      saleDate.setHours(0, 0, 0, 0);
-      if (reportRange.start && reportRange.end) {
-        const start = parseDateKey(reportRange.start);
-        const end = parseDateKey(reportRange.end);
-        if (start && end) {
-          start.setHours(0, 0, 0, 0);
-          end.setHours(0, 0, 0, 0);
-          if (saleDate < start || saleDate > end) return;
-        }
-      }
-
-      const items = Array.isArray(sale.items) ? sale.items : [];
-      items.forEach((it) => {
-        const name = it.name || "Без названия";
-        const cur = map.get(name) || { count: 0, sum: 0 };
-        cur.count += 1;
-        cur.sum += Number(it.actualPrice || it.price || 0);
-        map.set(name, cur);
-      });
-    });
-    procedures.forEach((p) => {
-      if (!map.has(p.name)) map.set(p.name, { count: 0, sum: 0 });
-    });
-    return map;
-  }, [sales, procedures, reportCategories, reportClients, reportRange]);
-
-  const getReportSaleAmount = (sale) => {
-    if (sale.category === SALON_SERVICES_CATEGORY) {
-      return (
-        getSaleTurnover(sale) ||
-        getSaleAccrual(sale) ||
-        Number(sale.tips || 0) ||
-        Number(sale.manualIncome || 0)
-      );
-    }
-    if (sale.category === SALON_PAYROLL_CATEGORY) {
-      return Number(sale.tips || 0) || Number(sale.manualIncome || 0);
-    }
-    return Number(sale.manualIncome || 0) || getSaleTurnover(sale);
-  };
-
-  const reportChartData = useMemo(() => {
-    const categoryPalette = {
-      [SALON_SERVICES_CATEGORY]: "#6B5BAE",
-      [SALON_PAYROLL_CATEGORY]: "#38BDF8",
-      [HOME_CATEGORY]: "#10B981",
-      [KALYM_CATEGORY]: "#F59E0B",
-    };
-    const clientPalette = [
-      "#6B5BAE",
-      "#38BDF8",
-      "#10B981",
-      "#F59E0B",
-      "#EF4444",
-      "#EC4899",
-      "#8B5CF6",
-      "#14B8A6",
-      "#F97316",
-      "#A3E635",
-      "#22D3EE",
-      "#F472B6",
-    ];
-
-    if (reportGroupBy === "service") {
-      const map = new Map();
-      reportFilteredSales.forEach((sale) => {
-        if (sale.category !== SALON_SERVICES_CATEGORY) return;
-        const items = Array.isArray(sale.items) ? sale.items : [];
-        items.forEach((it) => {
-          if (reportServices !== "all" && !reportServices.has(it.name)) return;
-          const name = it.name || "Без названия";
-          const amount = Number(it.actualPrice || it.price || 0);
-          const prev = map.get(name) || { sum: 0, count: 0 };
-          map.set(name, { sum: prev.sum + amount, count: prev.count + 1 });
-        });
-      });
-      const items = Array.from(map.entries())
-        .map(([label, st]) => ({ label, value: st.sum, count: st.count }))
-        .filter((item) => item.value > 0)
-        .sort((a, b) => b.value - a.value)
-        .map((item, idx) => ({
-          ...item,
-          color: clientPalette[idx % clientPalette.length],
-        }));
-      const total = items.reduce((sum, item) => sum + item.value, 0);
-      return { items, total };
-    }
-
-    if (reportGroupBy === "client") {
-      const map = new Map();
-      reportFilteredSales.forEach((sale) => {
-        const amount = getReportSaleAmount(sale);
-        const key =
-          sale.category === SALON_PAYROLL_CATEGORY
-            ? "Салон зп"
-            : sale.clientName || "Без клиента";
-        const prev = map.get(key) || { sum: 0, count: 0 };
-        map.set(key, { sum: prev.sum + amount, count: prev.count + 1 });
-      });
-      const items = Array.from(map.entries())
-        .map(([label, st]) => ({
-          label,
-          value: st.sum,
-          count: st.count,
-        }))
-        .filter((item) => item.value > 0)
-        .sort((a, b) => b.value - a.value)
-        .map((item, idx) => ({
-          ...item,
-          color: clientPalette[idx % clientPalette.length],
-        }));
-      const total = items.reduce((sum, item) => sum + item.value, 0);
-      return { items, total };
-    }
-
-    const map = new Map();
-    let accrualSum = 0;
-    let tipsSum = 0;
-    let accrualCount = 0;
-    let tipsCount = 0;
-    const allowedCats =
-      reportCategories === "all"
-        ? CATEGORIES
-        : CATEGORIES.filter((c) => reportCategories.has(c));
-    allowedCats.forEach((cat) => map.set(cat, { sum: 0, count: 0 }));
-    reportFilteredSales.forEach((sale) => {
-      if (!map.has(sale.category)) return;
-      const amount = getReportSaleAmount(sale);
-      const prev = map.get(sale.category);
-      map.set(sale.category, { sum: prev.sum + amount, count: prev.count + 1 });
-      
-      if (sale.category === SALON_SERVICES_CATEGORY) {
-        if (getSaleAccrual(sale) > 0) accrualCount++;
-        accrualSum += getSaleAccrual(sale) || 0;
-        
-        if (Number(sale.tips || 0) > 0) tipsCount++;
-        tipsSum += Number(sale.tips || 0);
-      }
-    });
-    const items = [];
-    allowedCats.forEach((cat) => {
-      items.push({
-        label: cat,
-        value: map.get(cat)?.sum || 0,
-        count: map.get(cat)?.count || 0,
-        color: categoryPalette[cat] || "#6B5BAE",
-      });
-      if (cat === SALON_SERVICES_CATEGORY) {
-        items.push({
-          label: "Начисление",
-          value: accrualSum,
-          count: accrualCount,
-          color: "#A89AE0",
-        });
-      }
-    });
-    if (tipsSum > 0) {
-      items.push({
-        label: "Чаевые",
-        value: tipsSum,
-        count: tipsCount,
-        color: "#EC4899",
-      });
-    }
-    const total = items.reduce((sum, item) => sum + item.value, 0);
-    return { items, total };
-  }, [reportFilteredSales, reportGroupBy, reportServices, reportCategories]);
-
-  const reportPeriodLabel = useMemo(() => {
-    if (!reportRange.start || !reportRange.end) return "Период не выбран";
-    return `${formatDate(reportRange.start)} - ${formatDate(reportRange.end)}`;
-  }, [reportRange]);
-
-  const exportReportCsv = () => {
-    const groupName =
-      reportGroupBy === "service"
-        ? "Услуга"
-        : reportGroupBy === "client"
-          ? "Клиент"
-          : "Категория";
-    const showCount = reportGroupBy !== "category";
-    const escape = (val) => {
-      const str = String(val ?? "");
-      if (/[;"\n\r]/.test(str)) {
-        return `"${str.replace(/"/g, '""')}"`;
-      }
-      return str;
-    };
-    const lines = [];
-    lines.push(`Период: ${reportPeriodLabel}`);
-    lines.push(`Группировка: ${groupName}`);
-    lines.push(`Итого: ${reportChartData.total} ${CURRENCY}`);
-    lines.push("");
-    const headers = [groupName, `Сумма (${CURRENCY})`];
-    if (showCount) headers.push("Кол-во");
-    lines.push(headers.map(escape).join(";"));
-    reportChartData.items.forEach((item) => {
-      const row = [item.label, item.value];
-      if (showCount) row.push(item.count ?? "");
-      lines.push(row.map(escape).join(";"));
-    });
-    const csv = "\uFEFF" + lines.join("\r\n");
-    const safePeriod =
-      reportRange.start && reportRange.end
-        ? `${reportRange.start}_${reportRange.end}`
-        : "all";
-    const filename = `Отчёт_${groupName}_${safePeriod}.csv`;
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const file =
-      typeof File !== "undefined"
-        ? new File([blob], filename, { type: "text/csv;charset=utf-8" })
-        : null;
-
-    const triggerDownload = () => {
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    };
-
-    if (
-      file &&
-      typeof navigator !== "undefined" &&
-      typeof navigator.canShare === "function" &&
-      navigator.canShare({ files: [file] }) &&
-      typeof navigator.share === "function"
-    ) {
-      navigator
-        .share({
-          title: `Отчёт ${reportPeriodLabel}`,
-          text: `Группировка: ${groupName}\nИтого: ${reportChartData.total} ${CURRENCY}`,
-          files: [file],
-        })
-        .catch(triggerDownload);
-      return;
-    }
-
-    triggerDownload();
-  };
-
-  const reportDrillSales = useMemo(() => {
-    if (!reportDrillItem) return [];
-    const label = reportDrillItem.label;
-    const matches = reportFilteredSales.filter((sale) => {
-      if (reportGroupBy === "service") {
-        if (sale.category !== SALON_SERVICES_CATEGORY) return false;
-        const items = Array.isArray(sale.items) ? sale.items : [];
-        return items.some((it) => (it.name || "Без названия") === label);
-      }
-      if (reportGroupBy === "category") {
-        if (label === "Начисление") {
-          return sale.category === SALON_SERVICES_CATEGORY && getSaleAccrual(sale) > 0;
-        }
-        if (label === "Чаевые") {
-          return sale.category === SALON_SERVICES_CATEGORY && Number(sale.tips || 0) > 0;
-        }
-        return sale.category === label;
-      }
-      if (label === "Салон зп") return sale.category === SALON_PAYROLL_CATEGORY;
-      if (label === "Без клиента")
-        return sale.category !== SALON_PAYROLL_CATEGORY && !sale.clientName;
-      return sale.clientName === label;
-    });
-    if (reportDrillSort === "amount") {
-      return [...matches].sort(
-        (a, b) => getReportSaleAmount(b) - getReportSaleAmount(a),
-      );
-    }
-    return sortSalesByDateTimeDesc(matches);
-  }, [reportDrillItem, reportFilteredSales, reportGroupBy, reportDrillSort]);
-
-  const statsPeriodLabel = useMemo(
-    () => getPeriodRangeLabel(statsPeriod, customRange, statsDay),
-    [statsPeriod, customRange, statsDay],
-  );
-
-  const statsBreakdownSales = useMemo(() => {
-    let list = [];
-    if (statsBreakdownType === "turnover") {
-      list = statsFilteredSales.filter((sale) => sale.category === SALON_SERVICES_CATEGORY && sale.items && sale.items.length > 0);
-    } else {
-      list = statsFilteredSales.filter((sale) => getSaleAnalyticsIncome(sale) > 0);
-    }
-    if (statsBreakdownType === "turnover" && statsBreakdownFilter === "tips") {
-      return sortSalesByDateTimeDesc(list.filter(sale => Number(sale.tips || 0) > 0));
-    }
-    if (statsBreakdownType === "income") {
-      if (statsBreakdownFilter === "home") {
-        return sortSalesByDateTimeDesc(list.filter(sale => sale.category === HOME_CATEGORY));
-      }
-      if (statsBreakdownFilter === "salary") {
-        return sortSalesByDateTimeDesc(list.filter(sale => sale.category === SALON_PAYROLL_CATEGORY));
-      }
-      if (statsBreakdownFilter === "tips") {
-        return sortSalesByDateTimeDesc(list.filter(sale => sale.category === SALON_SERVICES_CATEGORY && Number(sale.tips || 0) > 0));
-      }
-      if (statsBreakdownFilter === "kalym") {
-        return sortSalesByDateTimeDesc(list.filter(sale => sale.category === KALYM_CATEGORY));
-      }
-    }
-    return sortSalesByDateTimeDesc(list);
-  }, [statsFilteredSales, statsBreakdownType, statsBreakdownFilter]);
-
-  const statsCalendarMarkedDates = useMemo(() => {
-    const map = new Map();
-    sales.forEach((sale) => {
-      if (sale.isDeferred) return;
-      if (!selectedCategories.includes(sale.category)) return;
-      if (statsClient !== "all" && sale.clientName !== statsClient) return;
-      if (!sale.date) return;
-      if (!MARKED_CATEGORIES.includes(sale.category)) return;
-      if (!map.has(sale.date)) map.set(sale.date, new Set());
-      map.get(sale.date).add(sale.category);
-    });
-    return map;
-  }, [sales, selectedCategories, statsClient]);
 
   const saleDetails = useMemo(
     () => sales.find((sale) => sale.id === saleDetailsId) || null,
@@ -1818,196 +1136,22 @@ export default function App() {
     }));
   };
 
-  const handleExport = async () => {
-    const data = JSON.stringify({ sales, procedures, clients }, null, 2);
-    const fileName = getExportFileName();
-    const blob = new Blob([data], { type: "application/json;charset=utf-8" });
-
-    try {
-      const isCapacitorNative =
-        typeof window !== "undefined" &&
-        (window as any).Capacitor?.isNativePlatform?.();
-
-      if (isCapacitorNative) {
-        try {
-          const [{ Filesystem, Directory, Encoding }, shareLib] =
-            await Promise.all([
-              import("@capacitor/filesystem"),
-              import("@capacitor/share").catch(() => null),
-            ]);
-
-          const result = await Filesystem.writeFile({
-            path: fileName,
-            data,
-            directory: Directory.Cache,
-            encoding: Encoding.UTF8,
-            recursive: true,
-          });
-
-          let savedPath = result?.uri || fileName;
-          if (shareLib?.Share && result?.uri) {
-            try {
-              await shareLib.Share.share({
-                title: "KAS-Бухгалтерия — резервная копия",
-                text: `Файл: ${fileName}`,
-                url: result.uri,
-                dialogTitle: "Сохранить резервную копию",
-              });
-            } catch (shareErr: any) {
-              if (shareErr?.message && /cancel/i.test(shareErr.message)) {
-                // user cancelled the share sheet
-                return;
-              } else {
-                console.warn("Share fallback:", shareErr);
-              }
-            }
-          }
-
-          setConfirmData({
-            isOpen: true,
-            variant: "info",
-            title: "Готово",
-            message: "Резервная копия успешно выгружена.",
-          });
-          return;
-        } catch (capError) {
-          console.error("Capacitor export error:", capError);
-          setConfirmData({
-            isOpen: true,
-            variant: "error",
-            title: "Не удалось сохранить",
-            message:
-              (capError as any)?.message ||
-              "Не получилось записать файл в память телефона.",
-          });
-          return;
-        }
-      }
-
-      if (typeof window.showSaveFilePicker === "function") {
-        try {
-          const handle = await window.showSaveFilePicker({
-            suggestedName: fileName,
-            types: [
-              {
-                description: "Резервная копия KAS",
-                accept: { "application/json": [".json"] },
-              },
-            ],
-          });
-          const writable = await handle.createWritable();
-          await writable.write(blob);
-          await writable.close();
-          return;
-        } catch (pickerError) {
-          if (pickerError?.name === "AbortError") return;
-          console.warn("Save picker fallback:", pickerError);
-        }
-      }
-
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error("Export error:", error);
+  const { handleExport, handleImport } = useBackupIO({
+    sales,
+    procedures,
+    clients,
+    setSales,
+    setProcedures,
+    setClients,
+    notify: (payload) =>
       setConfirmData({
         isOpen: true,
-        variant: "error",
-        title: "Не удалось сохранить",
-        message: error?.message || "Неизвестная ошибка при выгрузке.",
-      });
-    }
-  };
+        variant: payload.variant,
+        title: payload.title,
+        message: payload.message,
+      }),
+  });
 
-  const handleImport = async (event) => {
-    const showError = (msg) =>
-      setConfirmData({
-        isOpen: true,
-        variant: "error",
-        title: "Не удалось загрузить",
-        message: msg,
-      });
-
-    try {
-      const file = event?.target?.files?.[0];
-      if (!file) return;
-
-      if (file.size === 0) {
-        showError("Выбранный файл пустой.");
-        event.target.value = "";
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onerror = () => {
-        showError("Не удалось прочитать файл. Попробуй ещё раз.");
-      };
-      reader.onload = (loadEvent) => {
-        try {
-          const raw = loadEvent.target?.result;
-          if (!raw || typeof raw !== "string") {
-            showError("Файл повреждён или пуст.");
-            return;
-          }
-          let data;
-          try {
-            data = JSON.parse(raw);
-          } catch {
-            showError(
-              "Файл не является резервной копией KAS-Бухгалтерии. Выбери JSON-файл, созданный через «Выгрузка данных».",
-            );
-            return;
-          }
-          if (
-            !data ||
-            typeof data !== "object" ||
-            (!Array.isArray(data.sales) &&
-              !Array.isArray(data.clients) &&
-              !Array.isArray(data.procedures))
-          ) {
-            showError("Файл не похож на резервную копию приложения.");
-            return;
-          }
-          const importedSales = normalizeSales(
-            Array.isArray(data.sales) ? data.sales : [],
-          );
-          const importedProcedures = normalizeProcedures(
-            Array.isArray(data.procedures) ? data.procedures : [],
-          );
-          const importedClients = Array.isArray(data.clients)
-            ? data.clients
-            : [];
-
-          setSales(importedSales);
-          setProcedures(importedProcedures);
-          setClients(normalizeClients(importedClients, importedSales));
-
-          setConfirmData({
-            isOpen: true,
-            variant: "info",
-            title: "Готово",
-            message: `Данные загружены.\nЧеки: ${importedSales.length}\nКлиенты: ${importedClients.length}\nУслуги: ${importedProcedures.length}`,
-          });
-        } catch (error) {
-          console.error("Import error:", error);
-          showError(error?.message || "Не удалось обработать файл.");
-        }
-      };
-
-      reader.readAsText(file);
-      event.target.value = "";
-    } catch (error) {
-      console.error("Import error:", error);
-      showError(error?.message || "Неизвестная ошибка.");
-    }
-  };
-
-  
   const handleRecalcDateChange = (e) => {
     let val = e.target.value.replace(/[^0-9]/g, '');
     if (val.length > 2) val = val.slice(0, 2) + '.' + val.slice(2);
@@ -2211,7 +1355,6 @@ export default function App() {
     notifPendingId,
     setNotifPendingId,
     prevFiredSaleId,
-    setPrevFiredSaleId,
     newClientName,
     setNewClientName,
     newClientNotes,
@@ -2432,7 +1575,6 @@ export default function App() {
     notifPendingId,
     setNotifPendingId,
     prevFiredSaleId,
-    setPrevFiredSaleId,
     newClientName,
     setNewClientName,
     newClientNotes,
@@ -2554,6 +1696,14 @@ export default function App() {
   return (
     <AppUIContext.Provider value={uiContextValue}>
     <div className="min-h-screen overflow-x-hidden bg-[#0F1115] pb-32 font-sans text-white">
+      {storageFailed && (
+        <div className="mx-auto w-full max-w-2xl px-3 pt-3">
+          <div className="rounded-xl border border-red-500/40 bg-red-900/40 px-3 py-2 text-xs text-red-200">
+            Хранилище недоступно: данные не загружены и не будут
+            перезаписаны. Перезапусти приложение.
+          </div>
+        </div>
+      )}
       <header className="mx-auto flex w-full max-w-2xl items-center justify-between px-3 pt-5 pb-4">
         <div>
           <h1 className="text-2xl font-black italic tracking-tighter text-[#6B5BAE]">

@@ -2,6 +2,7 @@ package com.kas.pulse.data.monitor
 
 import com.kas.pulse.data.model.SavedWorkout
 import com.kas.pulse.data.model.UserProfile
+import com.kas.pulse.data.model.WorkoutTypes
 import com.kas.pulse.data.prefs.ReadinessTestStore
 import java.util.Calendar
 import java.util.Locale
@@ -30,7 +31,7 @@ import kotlin.math.roundToInt
  * Пробуждение — отрезок выше порога с запасом (> порог+2, ≥ 1 мин),
  * затяжной пограничный подъём (≥ 1,5 мин) или разрыв записи ≥ 2 мин.
  *
- * Виды активности: скользящие 2-минутные окна без перекрытия (разрыв
+ * Виды активности: скользящие 1-минутные окна без перекрытия (разрыв
  * > 10 мин — новое окно, ≥ 4 точек). Метрика окна — средний пульс,
  * стандартное отклонение (SD устойчив к шагу записи и джиттеру),
  * уровень движения и каденс каскада (нагрудник RSCS → шагомер
@@ -41,12 +42,17 @@ import kotlin.math.roundToInt
  * ровном ритме; высокая — ровное высокое кардио без шагового
  * движения (вело/эллипс); силовая — скачки пульса ≥ 25 уд/мин (гейт
  * 2.14.7: подход–отдых) плюс рваный ритм (SD ≥ 10) от 55% либо «пила»
- * dHR/dt ≥ 1.2 уд/с при тишине (телефон лежит).
+ * dHR/dt ≥ 1.2 уд/с при тишине (телефон лежит). Окна отдыха между
+ * подходами (≤ 3 мин после окна со скачком, без каденса, пульс выше
+ * покоя) — тоже силовая (look-back 2.15.0): блок непрерывный.
  * Автосессии фона: непрерывный блок одного вида ≥ 6 мин (перерывы
  * ≤ 2 мин склеиваются) ретроспективно попадает в дневной журнал;
  * поверх ручных тренировок не создаётся.
- * Калории: покой/сон — BMR, минимальная ~1.8 МЕТ, умеренная ~2.8 МЕТ,
- * ходьба/бег/высокая — пульсовая формула, силовая — 55% надбавки.
+ * Калории: покой/сон — BMR, минимальная ~1.8 МЕТ; умеренная (2.15.0) —
+ * по достоверности «тишины»: с движением — по пульсу (Keytel), тихая
+ * при датчике на теле ~2.0 МЕТ, тихая по телефону (может лежать
+ * отдельно) — Keytel с капом ~4.3 МЕТ; ходьба/бег/высокая — пульсовая
+ * формула, силовая — 55% надбавки.
  *
  * Готовность 0–100: сон 40%, пульс покоя 25%, HRV 25%, вчерашняя
  * тренировочная нагрузка 10%. Стресс 0–100 — по отклонению HRV от базы.
@@ -78,7 +84,11 @@ object WellnessAnalyzer {
         val startMs: Long,
         val durationMs: Long,
         val avgBpm: Double,
-        val type: ActivityKind
+        val type: ActivityKind,
+        /** Средний уровень движения окна (null — данных канала нет). */
+        val motAvg: Double? = null,
+        /** Преобладающий источник движения: 'c' — датчик на теле, 'd' — телефон. */
+        val motSrc: Char? = null
     )
 
     /** Итог по виду за день: суммарное время и калории. */
@@ -268,6 +278,15 @@ object WellnessAnalyzer {
     // всегда разгоняет ЧСС на десятки ударов; ровное высокое кардио без
     // скачков — не силовая, даже «рваное» по SD
     private val HR_SPIKE_AMP = 25.0
+    // STR look-back (2.15.0): окна отдыха между подходами — тоже силовая
+    // (непрерывный блок): окно MODERATE/HIGH в пределах 3 мин после окна со
+    // скачком конвертируется в STR; «часы» двигает только настоящее STR-окно
+    private val STR_LOOKBACK_MS = 180_000L
+    // Умеренная (2.15.0): тихое окно при датчике на теле — 2.0 МЕТ; тихое по
+    // телефону (может лежать отдельно) / без источника — Keytel с капом
+    // 4.3 МЕТ (~5 ккал/мин при 70 кг)
+    private val MODERATE_QUIET_MET = 2.0
+    private val MODERATE_QUIET_CAP_MET = 4.3
     // Автосессии: гистерезис подтверждения 5–10 мин, склейка коротких
     // перерывов (светофор); поверх ручной тренировки не создаются
     private val AUTO_SESSION_MIN = 6             // минут непрерывности до подтверждения
@@ -299,6 +318,31 @@ object WellnessAnalyzer {
                 val prevTs = if (lo > 0) motTimes[lo - 1] else null
                 val dp = prevTs?.let { Math.abs(it - ts) } ?: Long.MAX_VALUE
                 if (prevTs != null && dp < dc) motLevels[lo - 1] else motLevels[lo]
+            }
+        }
+    }
+
+    /**
+     * Источник сэмплов движения в момент ts ('c' — датчик на теле, 'd' —
+     * телефон): ближайший сэмпл ±15 с, иначе null (2.15.0). Пустой список
+     * источников (старые записи) — null: калории считают источник недостоверным.
+     */
+    fun motionSrcAt(motTimes: List<Long>, motSources: List<Char>): ((Long) -> Char?)? {
+        if (motTimes.isEmpty() || motSources.size != motTimes.size) return null
+        return { ts: Long ->
+            if (ts < motTimes.first() - 15_000L || ts > motTimes.last() + 15_000L) {
+                null
+            } else {
+                var lo = 0
+                var hi = motTimes.size - 1
+                while (lo < hi) {
+                    val mid = (lo + hi) / 2
+                    if (motTimes[mid] < ts) lo = mid + 1 else hi = mid
+                }
+                val dc = Math.abs(motTimes[lo] - ts)
+                val prevTs = if (lo > 0) motTimes[lo - 1] else null
+                val dp = prevTs?.let { Math.abs(it - ts) } ?: Long.MAX_VALUE
+                if (prevTs != null && dp < dc) motSources[lo - 1] else motSources[lo]
             }
         }
     }
@@ -595,9 +639,12 @@ object WellnessAnalyzer {
      * 60 с вместо 120 — быстрее реакция на смену активности) и классифицирует
      * каждый. Точки окна, попавшие в отрезок сна, помечаются видом SLEEP.
      * cadFn — каденс источника каскада в момент точки (null — нет канала);
-     * по окну считается средний каденс, максимальная скорость подъёма
-     * пульса («пила» силовой) и максимальная амплитуда скачка («подход»,
-     * гейт силовой 2.14.7). Возвращает пару: отрезки после асимметричного
+     * motSrcFn — источник сэмплов движения ('c'/'d', 2.15.0); по окну
+     * считаются средний каденс, максимальная скорость подъёма пульса («пила»
+     * силовой), максимальная амплитуда скачка («подход», гейт силовой 2.14.7)
+     * и преобладающий источник движения. Окна отдыха в пределах 3 мин после
+     * «настоящего» STR-окна конвертируются в STR (look-back 2.15.0) — силовой
+     * блок непрерывный. Возвращает пару: отрезки после асимметричного
      * гистерезиса (таймлайн) и сырой хвостовой отрезок для «Сейчас»
      * (до фильтра — самая быстрая реакция).
      */
@@ -608,10 +655,12 @@ object WellnessAnalyzer {
         sleep: Sleep?,
         naps: List<Nap> = emptyList(),
         motFn: ((Long) -> Int?)? = null,
-        cadFn: ((Long) -> Int?)? = null
+        cadFn: ((Long) -> Int?)? = null,
+        motSrcFn: ((Long) -> Char?)? = null
     ): Pair<List<ActivitySeg>, ActivitySeg?> {
         val segs = mutableListOf<ActivitySeg>()
         var i = 0
+        var lastSpikeEndMs = 0L   // конец последнего «настоящего» STR-окна (look-back)
         while (i < points.size) {
             val t0 = points[i].first
             val win = mutableListOf<Pair<Long, Int>>()
@@ -635,6 +684,20 @@ object WellnessAnalyzer {
                         }
                     }
                     if (mN > 0) motAvg = mSum / mN
+                }
+                // преобладающий источник движения окна (2.15.0): 'c' — датчик
+                // на теле (нагрудник RSCS/IMU), 'd' — телефон (может лежать)
+                var motSrc: Char? = null
+                if (motSrcFn != null) {
+                    var srcC = 0
+                    var srcD = 0
+                    for (p in win) {
+                        when (motSrcFn(p.first)) {
+                            'c' -> srcC++
+                            'd' -> srcD++
+                        }
+                    }
+                    motSrc = if (srcC > srcD) 'c' else if (srcD > 0) 'd' else null
                 }
                 var cadAvg: Double? = null
                 if (cadFn != null) {
@@ -673,6 +736,19 @@ object WellnessAnalyzer {
                 }
                 var type = classifyActivity(avg, sd, restBase, maxHr, motAvg, cadAvg, riseSlope, riseAmp)
                 val t0Win = win.first().first
+                // STR look-back (2.15.0): окна отдыха между подходами — тоже
+                // силовая, блок непрерывный (таймлайн не «полосит» STR/MODERATE).
+                // Часы двигает только «настоящее» окно со скачком — конвертированное
+                // окно блок не продлевает, иначе цепочка не рвётся. Каденс-окна
+                // (WALK/RUN) и окна с пульсом около покоя (REST/MINIMAL) не
+                // конвертируются — они классифицированы до ветки MODERATE/HIGH.
+                if (type == ActivityKind.STR) {
+                    lastSpikeEndMs = win.last().first
+                } else if ((type == ActivityKind.MODERATE || type == ActivityKind.HIGH) &&
+                    lastSpikeEndMs > 0L && t0Win - lastSpikeEndMs <= STR_LOOKBACK_MS
+                ) {
+                    type = ActivityKind.STR
+                }
                 if (sleep != null && t0Win >= sleep.startMs && t0Win <= sleep.endMs) {
                     type = ActivityKind.SLEEP
                 } else if (naps.any { t0Win >= it.startMs && t0Win <= it.endMs }) {
@@ -686,7 +762,7 @@ object WellnessAnalyzer {
                 } else {
                     win.last().first - t0
                 }
-                segs.add(ActivitySeg(t0, ms.coerceAtLeast(0L), avg, type))
+                segs.add(ActivitySeg(t0, ms.coerceAtLeast(0L), avg, type, motAvg, motSrc))
             }
         }
         // «Сейчас» = сырой тип хвостового окна (до гистерезиса) — самая
@@ -793,11 +869,24 @@ object WellnessAnalyzer {
             ActivityKind.SLEEP -> profile.bmr() / 1440.0          // сон ≈ BMR
             ActivityKind.REST -> rest
             ActivityKind.MINIMAL -> profile.bmr() / 1440.0 * 1.8  // ~1.8 МЕТ — мелкие дела
-            ActivityKind.MODERATE -> profile.bmr() / 1440.0 * 2.8 // ~2.8 МЕТ — уборка, стоячая работа
+            ActivityKind.MODERATE -> {
+                // Умеренная (2.15.0) — по достоверности «тишины»: с движением —
+                // всегда по пульсу; тихо при датчике на теле (нагрудник с
+                // акселерометром) — 2.0 МЕТ (стресс/жара не «наедают» калории);
+                // тихо по телефону (может лежать отдельно) / без источника —
+                // Keytel с капом 4.3 МЕТ (~5 ккал/мин при 70 кг)
+                val base = profile.caloriesPerMinute(seg.avgBpm.toInt(), restThr)
+                val bmrMin = profile.bmr() / 1440.0
+                when {
+                    seg.motAvg != null && seg.motAvg > MOT_QUIET_MAX -> base
+                    seg.motSrc == 'c' -> bmrMin * MODERATE_QUIET_MET
+                    else -> base.coerceAtMost(bmrMin * MODERATE_QUIET_CAP_MET)
+                }
+            }
             ActivityKind.STR -> {
                 // силовая: 55% пульсовой надбавки (между отдыхом и бегом)
                 val base = profile.caloriesPerMinute(seg.avgBpm.toInt(), restThr)
-                rest + (base - rest) * 0.55
+                rest + (base - rest) * WorkoutTypes.STR_FACTOR
             }
             else -> profile.caloriesPerMinute(seg.avgBpm.toInt(), restThr) // ходьба/бег/высокая
         }
@@ -1056,6 +1145,7 @@ object WellnessAnalyzer {
         // строже ночного — фактически требует HRV-доказательства
         val dayRec = withPoints.firstOrNull { it.date == keyDay }
         val dayMotAt = if (dayRec != null) motionAt(dayRec.motTimes, dayRec.motLevels) else null
+        val dayMotSrcAt = if (dayRec != null) motionSrcAt(dayRec.motTimes, dayRec.motSources) else null
         val napFrom = sleep?.let { it.endMs + 30 * 60_000L }
             ?: dayMid + profile.sleepToHour * 3_600_000L
         val naps = machine.episodes
@@ -1110,7 +1200,7 @@ object WellnessAnalyzer {
             val restBase = rhrBase ?: (restingHr ?: ownMin ?: 60)
             // Каденс каскада за день — тем же поиском, что движение
             val dayCadAt = motionAt(dayRec.cadTimes, dayRec.cadLevels)
-            val (segs, rawTail) = activitySegments(dayPoints, restBase, maxHr, sleep, naps, dayMotAt, dayCadAt)
+            val (segs, rawTail) = activitySegments(dayPoints, restBase, maxHr, sleep, naps, dayMotAt, dayCadAt, dayMotSrcAt)
             if (segs.isNotEmpty()) {
                 val byType = linkedMapOf<ActivityKind, ActivityAgg>()
                 var coveredMin = 0.0

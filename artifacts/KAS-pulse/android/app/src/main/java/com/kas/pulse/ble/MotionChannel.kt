@@ -18,8 +18,14 @@ object MotionChannel {
     var level: Int = -1
         private set
 
-    fun update(lvl: Int) {
+    /** Источник уровня (2.15.0): 'c' — датчик на теле (нагрудник RSCS/IMU), 'd' — телефон. */
+    @Volatile
+    var source: Char = 'd'
+        private set
+
+    fun update(lvl: Int, src: Char = 'd') {
         level = lvl.coerceIn(0, 100)
+        source = src
     }
 
     fun clear() {

@@ -1,5 +1,16 @@
 apply plugin: 'com.android.application'
 
+// Signing credentials: android/local.properties (gitignored) or env vars.
+def kasSigningProps = new Properties()
+def kasLocalPropsFile = rootProject.file('local.properties')
+if (kasLocalPropsFile.exists()) {
+    kasLocalPropsFile.withInputStream { kasSigningProps.load(it) }
+}
+def kasKeystoreFile = kasSigningProps.getProperty('kasKeystoreFile') ?: System.getenv('KAS_KEYSTORE_FILE')
+def kasKeystorePassword = kasSigningProps.getProperty('kasKeystorePassword') ?: System.getenv('KAS_KEYSTORE_PASSWORD')
+def kasKeyAlias = kasSigningProps.getProperty('kasKeyAlias') ?: System.getenv('KAS_KEY_ALIAS')
+def kasKeyPassword = kasSigningProps.getProperty('kasKeyPassword') ?: System.getenv('KAS_KEY_PASSWORD')
+
 android {
     namespace "com.kas.buhgalteriya"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +18,8 @@ android {
         applicationId "com.kas.buhgalteriya"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 202
-        versionName "2.0.2"
+        versionCode 222
+        versionName "2.0.22"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -18,20 +29,25 @@ android {
     }
     signingConfigs {
         release {
-            storeFile file("C:/Users/kas/Desktop/android gui/artifacts/kas-buhgalteriya.jks")
-            storePassword "kas12345"
-            keyAlias "kas"
-            keyPassword "kas12345"
+            // Keystore location & credentials come from android/local.properties
+            // (gitignored) or environment variables — never from the repo.
+            def ksFile = kasKeystoreFile
+            if (ksFile) {
+                storeFile file(ksFile)
+                storePassword kasKeystorePassword
+                keyAlias kasKeyAlias
+                keyPassword kasKeyPassword
+            }
         }
     }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            if (kasKeystoreFile) signingConfig signingConfigs.release
         }
         debug {
-            signingConfig signingConfigs.release
+            if (kasKeystoreFile) signingConfig signingConfigs.release
         }
     }
 }

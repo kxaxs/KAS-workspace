@@ -366,7 +366,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="Версия 2.14.10"
+                                android:text="Версия 2.15.0"
                                 android:textColor="#B0B0CC"
                                 android:textSize="12sp"/>
                         </LinearLayout>

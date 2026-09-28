@@ -19,8 +19,6 @@ import com.kas.pulse.data.monitor.PersonalModel
 import com.kas.pulse.data.prefs.AutosaveStore
 import com.kas.pulse.data.prefs.ReadinessTestStore
 import com.kas.pulse.data.prefs.UserPreferences
-import kotlin.math.abs
-import kotlin.math.roundToInt
 
 enum class ConnectionState {
     DISCONNECTED,
@@ -67,11 +65,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _workoutPreset.value = r.presetType
         MotionSourceManager.setWorkoutMode(getApplication<Application>(), true, session.startTimeMs)
         attachRscStepSink()
-        // Состояние алгоритма калорий (EMA) — продолжается с места сбоя
-        calEmaHr = if (r.calEmaHr > 0.0) r.calEmaHr else r.avgHeartRate
-        calEmaInstability = r.calEmaInstability
-        calPrevBpm = r.samples.lastOrNull()?.bpm ?: 0
-        calPrevSampleMs = now
+        // Состояние алгоритма калорий (2.15.0): EMA отображения и SD-буфер
+        // стартуют заново — первый же замер их инициализирует, а тип
+        // тренировки определится сразу по восстановленной кривой
+        calEmaRate = 0.0
+        calEmaTs = 0L
+        calBuf.clear()
+        liveType = null
+        liveTypeCheckedMs = 0L
         _totalCalories.value = r.totalCalories
         _zoneTimesMs.value = r.zoneTimesMs.copyOf()
         _isWorkoutPaused.value = r.wasPaused
@@ -94,10 +95,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun writeAutosave() {
         val s = activeSession ?: return
-        autosaveStore.save(
-            s, _zoneTimesMs.value ?: LongArray(5),
-            calEmaHr, calEmaInstability
-        )
+        autosaveStore.save(s, _zoneTimesMs.value ?: LongArray(5))
     }
 
     private fun startAutosaveTicker() {
@@ -332,9 +330,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
         if (_profile.value == null) return   // без профиля калории/зоны не считаем
         val now = System.currentTimeMillis()
-        // Умная оценка ккал/мин: EMA пульса + скидка за «рваный» пульс
-        val calPerMin = updateCalorieEma(bpm, now)
-        _currentCaloriesPerMin.postValue(calPerMin)
+        val instRate = updateCalorieState(bpm, now)   // мгновенная ставка + EMA τ≈10 с (2.15.0)
+        _currentCaloriesPerMin.postValue(calEmaRate)
 
         val session = activeSession ?: return
 
@@ -362,7 +359,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val elapsedMs = (now - referenceMs).coerceAtLeast(0L)
         lastSampleTime = now
 
-        val intervalCalories = calPerMin * elapsedMin
+        val intervalCalories = instRate * elapsedMin
         val totalCal = session.totalCalories + intervalCalories
 
         // Время в текущей зоне (как на экране тренировки)
@@ -376,7 +373,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val sample = HeartRateSample(
             timestampMs = now,
             bpm = bpm,
-            caloriesPerMinute = calPerMin,
+            caloriesPerMinute = instRate,
             totalCaloriesBurned = totalCal
         )
         session.addSample(sample)
@@ -384,43 +381,88 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _session.postValue(session)
     }
 
-    // ── Умный расчёт калорий ──────────────────────────────────────────────────
-    // Пульс сглаживается EMA (τ≈60 с), отдельно копится EMA скорости его
-    // изменения (τ≈120 с, уд/мин за минуту). Устойчивый пульс (кардио) —
-    // полная пульсовая оценка; «рваный» (силовая: пики в подходах, падения
-    // в отдыхе) — со скидкой: формулы стационарного кардио там завышают
-    // расход (линейный счёт давал ~1000 ккал/ч вместо реальных 300–500).
-    private var calEmaHr = 0.0          // EMA пульса, уд/мин
-    private var calEmaInstability = 0.0 // EMA |Δпульса|, уд/мин за минуту
-    private var calPrevBpm = 0
-    private var calPrevSampleMs = 0L
+    // ── Умный расчёт калорий (2.15.0): единая формула + тип + SD-скидка ──────
+    // rate(bpm) = rest + (Keytel(bpm) − rest) × factor — та же формула, что и
+    // пересчёт при сохранении (WorkoutTypes.calcKcal): живой итог сходится с
+    // итоговым («скачок» при сохранении исчезает). factor: у идущей тренировки
+    // — по типу (силовая 0.55 — pressor-ответ завышает пульс относительно
+    // потребления кислорода; аэро/смешанная 1.0; пресет приоритетен, «авто»
+    // переопределяется каждые 15 с на накопленной кривой); пока тип не
+    // определён (первые ~6 мин «авто») и вне тренировки — по «рваности»
+    // пульса: скользящее SD за 2 мин, factor = 1/(1 + 0.03×max(SD−10, 0)).
+    // Старая метрика |Δbpm|/(dt в мин) усиливала шум квантования датчика
+    // 1 Гц (±1 уд превращался в 60 «единиц нестабильности») и хронически
+    // занижала ровное кардио на 30–40%. Итог тренировки интегрируется
+    // мгновенной ставкой каждого замера (Keytel линеен по пульсу — точный
+    // интеграл без задержки); отображаемый ккал/мин — EMA τ≈10 с: следует
+    // за пульсом «в моменте», но не мельтешит.
+    private var calEmaRate = 0.0            // отображаемый ккал/мин (EMA τ≈10 с)
+    private var calEmaTs = 0L
+    private val calBuf = ArrayDeque<Pair<Long, Int>>()   // (ts, bpm) — окно скользящего SD
+    private var liveType: WorkoutTypes.Kind? = null      // автолёт типа вживую
+    private var liveTypeCheckedMs = 0L
 
-    /** Обновляет EMA-состояние по новому замеру и возвращает ккал/мин. */
-    private fun updateCalorieEma(bpm: Int, now: Long): Double {
-        val dtSec = if (calPrevSampleMs > 0L) (now - calPrevSampleMs) / 1000.0 else 0.0
-        if (calPrevBpm <= 0) {
-            calEmaHr = bpm.toDouble()
-            calEmaInstability = 0.0
-        } else if (dtSec > 0.0) {
-            calEmaHr += (bpm - calEmaHr) * (1.0 - Math.exp(-dtSec / 60.0))
-            val dhrPerMin = abs(bpm - calPrevBpm) / (dtSec / 60.0)
-            calEmaInstability += (dhrPerMin - calEmaInstability) *
-                (1.0 - Math.exp(-dtSec / 120.0))
+    /** Скользящее SD пульса за последние 2 минуты. */
+    private fun rollingSd2min(now: Long): Double {
+        while (calBuf.isNotEmpty() && now - calBuf.first().first > 120_000L) calBuf.removeFirst()
+        if (calBuf.size < 4) return 0.0
+        var s = 0.0
+        for (p in calBuf) s += p.second
+        val m = s / calBuf.size
+        var v = 0.0
+        for (p in calBuf) {
+            val d = p.second - m
+            v += d * d
         }
-        calPrevBpm = bpm
-        calPrevSampleMs = now
-        return smartCaloriesPerMinute()
+        return Math.sqrt(v / calBuf.size)
     }
 
-    /** Текущая оценка ккал/мин с учётом динамики пульса. */
-    fun smartCaloriesPerMinute(): Double {
+    /** factor типа живой тренировки; null — тренировки нет или тип ещё не определён. */
+    private fun liveTypeFactor(): Double? {
+        val session = activeSession ?: return null
+        session.presetType?.let { return factorOf(it) }
+        val now = System.currentTimeMillis()
+        if (now - liveTypeCheckedMs > 15_000L) {
+            liveTypeCheckedMs = now
+            val samples = session.samples.toList()
+            liveType = if (WorkoutTypes.windows(samples).size >= WorkoutTypes.MIN_WINS) {
+                WorkoutTypes.detect(samples, _profile.value)
+            } else {
+                null
+            }
+        }
+        return liveType?.let { factorOf(it) }
+    }
+
+    private fun factorOf(kind: WorkoutTypes.Kind): Double =
+        if (kind == WorkoutTypes.Kind.STR) WorkoutTypes.STR_FACTOR else 1.0
+
+    /** Мгновенная ставка ккал/мин — ею интегрируется итог тренировки. */
+    private fun instantCaloriesPerMinute(bpm: Int, now: Long): Double {
         val profile = _profile.value ?: return 0.0
         val rest = profile.restingCaloriesPerMinute()
-        val base = profile.caloriesPerMinute(calEmaHr.roundToInt(), personalRestThr())
-        val excess = (calEmaInstability - 4.0).coerceAtLeast(0.0)
-        val factor = 1.0 / (1.0 + 0.02 * excess)
+        val base = profile.caloriesPerMinute(bpm, personalRestThr())
+        val factor = liveTypeFactor()
+            ?: (1.0 / (1.0 + 0.03 * (rollingSd2min(now) - 10.0).coerceAtLeast(0.0)))
         return rest + (base - rest) * factor
     }
+
+    /** Обновляет SD-буфер и отображаемую EMA (τ≈10 с); возвращает мгновенную ставку. */
+    private fun updateCalorieState(bpm: Int, now: Long): Double {
+        calBuf.addLast(now to bpm)
+        val inst = instantCaloriesPerMinute(bpm, now)
+        if (calEmaTs <= 0L) {
+            calEmaRate = inst
+        } else {
+            val dt = ((now - calEmaTs) / 1000.0).coerceAtLeast(0.0)
+            calEmaRate += (inst - calEmaRate) * (1.0 - Math.exp(-dt / 10.0))
+        }
+        calEmaTs = now
+        return inst
+    }
+
+    /** Текущая оценка ккал/мин — отображаемая (EMA τ≈10 с от мгновенной ставки). */
+    fun smartCaloriesPerMinute(): Double = calEmaRate
 
     // ── Персональная калибровка калорий ───────────────────────────────────────
     // Порог «покой↔нагрузка» из PersonalModel: вычисляется не чаще раза в
@@ -454,6 +496,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // тип в диалоге сохранения (null — «Авто», лёт по форме кривой)
         session.presetType = presetType()
         activeSession = session
+        liveType = null            // автолёт типа вживую — с нуля (2.15.0)
+        liveTypeCheckedMs = 0L
         lastSampleTime = session.startTimeMs
         _totalCalories.value = 0.0
         _zoneTimesMs.value = LongArray(5)

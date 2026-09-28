@@ -1,22 +1,25 @@
-// @ts-nocheck
+// Core domain helpers for KAS-buh (typed)
+
+import type { Client, Procedure, Sale, PayrollType } from "../types";
+
 export const APP_ID = "kas_buhgalteriya_v3";
 export const SALON_SERVICES_CATEGORY = "Салон услуги";
 export const SALON_PAYROLL_CATEGORY = "Салон зп";
 export const LEGACY_SALON_CATEGORY = "Салон";
 export const HOME_CATEGORY = "Домашние";
 export const KALYM_CATEGORY = "Калым";
-export const CATEGORIES = [
+export const CATEGORIES: string[] = [
   SALON_SERVICES_CATEGORY,
   SALON_PAYROLL_CATEGORY,
   HOME_CATEGORY,
   KALYM_CATEGORY,
 ];
-export const MARKED_CATEGORIES = [
+export const MARKED_CATEGORIES: string[] = [
   SALON_SERVICES_CATEGORY,
   HOME_CATEGORY,
   KALYM_CATEGORY,
 ];
-export const CATEGORY_DOT_COLOR = {
+export const CATEGORY_DOT_COLOR: Record<string, string> = {
   [SALON_SERVICES_CATEGORY]: "#6B5BAE",
   [HOME_CATEGORY]: "#10B981",
   [KALYM_CATEGORY]: "#F59E0B",
@@ -24,7 +27,13 @@ export const CATEGORY_DOT_COLOR = {
 };
 export const CURRENCY = "₽";
 export const WEEK_DAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
-export const PAYROLL_TYPES = [
+
+export interface PayrollTypeOption {
+  id: PayrollType;
+  label: string;
+}
+
+export const PAYROLL_TYPES: PayrollTypeOption[] = [
   { id: "advance", label: "Аванс" },
   { id: "salary", label: "ЗП" },
   { id: "vacation", label: "Отпускные" },
@@ -39,12 +48,18 @@ export const STORAGE_KEYS = {
   SALES: `${APP_ID}_sales`,
   PROCEDURES: `${APP_ID}_procedures`,
   CLIENTS: `${APP_ID}_clients`,
+} as const;
+
+interface CapacitorAppLike {
+  exitApp?: () => void;
+}
+
+let capacitorAppRef: CapacitorAppLike | null = null;
+export const setCapacitorAppRef = (ref: CapacitorAppLike | null): void => {
+  capacitorAppRef = ref;
 };
 
-let capacitorAppRef: any = null;
-export const setCapacitorAppRef = (ref: any) => { capacitorAppRef = ref; };
-
-export const exitApp = () => {
+export const exitApp = (): void => {
   if (capacitorAppRef?.exitApp) {
     try {
       capacitorAppRef.exitApp();
@@ -55,7 +70,9 @@ export const exitApp = () => {
   }
 
   const navApp =
-    typeof navigator !== "undefined" ? (navigator as any).app : null;
+    typeof navigator !== "undefined"
+      ? (navigator as unknown as { app?: { exitApp?: () => void } }).app
+      : null;
   if (navApp?.exitApp) {
     try {
       navApp.exitApp();
@@ -68,21 +85,24 @@ export const exitApp = () => {
   if (typeof window !== "undefined") {
     try {
       window.close();
-    } catch {}
+    } catch {
+      // ignore
+    }
     if (window.history.length > 1) {
       window.history.back();
     }
   }
 };
 
-export const padNumber = (value) => String(value).padStart(2, "0");
+export const padNumber = (value: number | string): string =>
+  String(value).padStart(2, "0");
 
-export const toDateKey = (date) => {
+export const toDateKey = (date: Date): string => {
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
   return `${date.getFullYear()}-${padNumber(date.getMonth() + 1)}-${padNumber(date.getDate())}`;
 };
 
-export const parseDateKey = (dateStr) => {
+export const parseDateKey = (dateStr: string | null | undefined): Date | null => {
   const [year, month, day] = String(dateStr || "")
     .split("-")
     .map((value) => Number(value));
@@ -91,14 +111,14 @@ export const parseDateKey = (dateStr) => {
   return new Date(year, month - 1, day);
 };
 
-export const getToday = () => toDateKey(new Date());
+export const getToday = (): string => toDateKey(new Date());
 
-export const getCurrentTime = () => {
+export const getCurrentTime = (): string => {
   const now = new Date();
   return `${padNumber(now.getHours())}:${padNumber(now.getMinutes())}`;
 };
 
-export const getExportFileName = () => {
+export const getExportFileName = (): string => {
   const now = new Date();
   const day = padNumber(now.getDate());
   const month = padNumber(now.getMonth() + 1);
@@ -108,14 +128,14 @@ export const getExportFileName = () => {
   return `${day}.${month}.${year}-${hours}.${minutes}.json`;
 };
 
-export const formatDate = (dateStr) => {
+export const formatDate = (dateStr: string | null | undefined): string => {
   if (!dateStr) return "";
   const [year, month, day] = String(dateStr).split("-");
   if (!year || !month || !day) return dateStr;
   return `${day}.${month}.${year}`;
 };
 
-export const formatLongDate = (dateStr) => {
+export const formatLongDate = (dateStr: string | null | undefined): string => {
   const date = parseDateKey(dateStr);
   if (!date) return formatDate(dateStr);
 
@@ -128,7 +148,7 @@ export const formatLongDate = (dateStr) => {
     .replace(" г.", "");
 };
 
-export const formatMonthLabel = (monthDate) => {
+export const formatMonthLabel = (monthDate: Date): string => {
   const label = new Intl.DateTimeFormat("ru-RU", {
     month: "long",
     year: "numeric",
@@ -137,10 +157,10 @@ export const formatMonthLabel = (monthDate) => {
   return label.charAt(0).toUpperCase() + label.slice(1);
 };
 
-export const shiftMonth = (monthDate, diff) =>
+export const shiftMonth = (monthDate: Date, diff: number): Date =>
   new Date(monthDate.getFullYear(), monthDate.getMonth() + diff, 1);
 
-export const getMonthDays = (monthDate) => {
+export const getMonthDays = (monthDate: Date): (string | null)[] => {
   const start = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1);
   const startOffset = (start.getDay() + 6) % 7;
   const daysInMonth = new Date(
@@ -159,7 +179,7 @@ export const getMonthDays = (monthDate) => {
   });
 };
 
-export const getSaleDateTime = (sale) => {
+export const getSaleDateTime = (sale: Partial<Sale> | null | undefined): Date => {
   const date = parseDateKey(sale?.date) || new Date(0);
   const [hours, minutes] = String(sale?.time || "00:00")
     .split(":")
@@ -169,7 +189,9 @@ export const getSaleDateTime = (sale) => {
   return date;
 };
 
-export const sortSalesByDateTimeDesc = (data) =>
+export const sortSalesByDateTimeDesc = (
+  data: Sale[] | null | undefined,
+): Sale[] =>
   [...(data || [])].sort((a, b) => {
     if (a.isDeferred && !b.isDeferred) return -1;
     if (!a.isDeferred && b.isDeferred) return 1;
@@ -179,7 +201,16 @@ export const sortSalesByDateTimeDesc = (data) =>
     return getSaleDateTime(b).getTime() - getSaleDateTime(a).getTime();
   });
 
-export const getPeriodRangeLabel = (statsPeriod, customRange, statsDay) => {
+export interface CustomRange {
+  start: string;
+  end: string;
+}
+
+export const getPeriodRangeLabel = (
+  statsPeriod: string,
+  customRange: CustomRange,
+  statsDay: string | null | undefined,
+): string => {
   const now = new Date();
 
   if (statsPeriod === "day") {
@@ -205,7 +236,7 @@ export const getPeriodRangeLabel = (statsPeriod, customRange, statsDay) => {
   return "За всё время";
 };
 
-export const inferRegisteredAt = (name, sales) => {
+export const inferRegisteredAt = (name: string, sales: Sale[]): string => {
   const dates = (sales || [])
     .filter((sale) => sale.clientName === name && sale.date)
     .map((sale) => sale.date)
@@ -214,7 +245,9 @@ export const inferRegisteredAt = (name, sales) => {
   return dates[0] || getToday();
 };
 
-export const normalizeSaleCategory = (sale) => {
+export const normalizeSaleCategory = (
+  sale: Partial<Sale> | null | undefined,
+): string => {
   if (sale?.category === LEGACY_SALON_CATEGORY) {
     return sale.salonExtraType && sale.salonExtraType !== "tips"
       ? SALON_PAYROLL_CATEGORY
@@ -224,11 +257,12 @@ export const normalizeSaleCategory = (sale) => {
   return sale?.category || SALON_SERVICES_CATEGORY;
 };
 
-export const getPayrollType = (type) =>
+export const getPayrollType = (type: string): PayrollTypeOption =>
   PAYROLL_TYPES.find((item) => item.id === type) || PAYROLL_TYPES[0];
 
-export const normalizeSales = (sales) => {
-  return (sales || []).map((sale, idx) => {
+export const normalizeSales = (sales: unknown): Sale[] => {
+  const list = Array.isArray(sales) ? (sales as Partial<Sale>[]) : [];
+  return list.map((sale, idx) => {
     const category = normalizeSaleCategory(sale);
     const legacyPayrollType =
       sale.salonExtraType && sale.salonExtraType !== "tips"
@@ -248,39 +282,44 @@ export const normalizeSales = (sales) => {
       tips: Number(sale.tips || 0),
       payrollType: sale.payrollType || legacyPayrollType || PAYROLL_TYPES[0].id,
       salonExtraType: sale.salonExtraType || "tips",
-    };
+    } as Sale;
   });
 };
 
-export const getSaleDisplayName = (sale) => {
+export const getSaleDisplayName = (sale: Partial<Sale> | null | undefined): string => {
   const name = String(sale?.clientName || "").trim();
   if (name) return name;
   if (sale?.category === SALON_PAYROLL_CATEGORY) {
-    return getPayrollType(sale.payrollType || sale.salonExtraType).label;
+    return getPayrollType(sale.payrollType || sale.salonExtraType || "").label;
   }
   return "Без клиента";
 };
 
-export const normalizeClients = (clients, sales) => {
-  return (clients || []).map((client, idx) => ({
+export const normalizeClients = (clients: unknown, sales: Sale[]): Client[] => {
+  const list = Array.isArray(clients) ? (clients as Partial<Client>[]) : [];
+  return list.map((client, idx) => ({
     ...client,
     id: client.id || Date.now() + idx,
-    registeredAt: client.registeredAt || inferRegisteredAt(client.name, sales),
+    name: client.name || "",
+    registeredAt: client.registeredAt || inferRegisteredAt(client.name || "", sales),
     notes: client.notes || "",
   }));
 };
 
-export const normalizeProcedures = (procedures) => {
+export const normalizeProcedures = (procedures: unknown): Procedure[] => {
   const today = getToday();
-  return (procedures || []).map((proc, idx) => ({
+  const list = Array.isArray(procedures)
+    ? (procedures as Partial<Procedure>[])
+    : [];
+  return list.map((proc, idx) => ({
     ...proc,
     id: proc.id || Date.now() + idx,
     createdAt: proc.createdAt || today,
     updatedAt: proc.updatedAt || proc.createdAt || today,
-  }));
+  })) as Procedure[];
 };
 
-export const getInitialSaleState = () => ({
+export const getInitialSaleState = (): Sale => ({
   clientName: "",
   date: getToday(),
   time: getCurrentTime(),
@@ -296,7 +335,7 @@ export const getInitialSaleState = () => ({
   tempProcIncome: "",
 });
 
-export const getSaleTurnover = (sale) => {
+export const getSaleTurnover = (sale: Sale): number => {
   if (sale.category !== SALON_SERVICES_CATEGORY) return 0;
   return (sale.items || []).reduce(
     (sum, item) => sum + Number(item.actualPrice || item.price || 0),
@@ -304,34 +343,29 @@ export const getSaleTurnover = (sale) => {
   );
 };
 
-export const getSaleAccrual = (sale) => {
+export const getSaleAccrual = (sale: Sale): number => {
   if (sale.category !== SALON_SERVICES_CATEGORY) return 0;
-  return (sale.items || []).reduce(
-    (sum, item) => sum + Number(item.income || 0),
-    0,
-  );
+  return (sale.items || []).reduce((sum, item) => sum + Number(item.income || 0), 0);
 };
 
-export const getSaleSalonCleanIncome = (sale) => {
-  if (
-    ![SALON_SERVICES_CATEGORY, SALON_PAYROLL_CATEGORY].includes(sale.category)
-  )
+export const getSaleSalonCleanIncome = (sale: Sale): number => {
+  if (![SALON_SERVICES_CATEGORY, SALON_PAYROLL_CATEGORY].includes(sale.category))
     return 0;
   return Number(sale.tips || 0);
 };
 
-export const getSaleIncome = (sale) => {
+export const getSaleIncome = (sale: Sale): number => {
   if ([SALON_SERVICES_CATEGORY, SALON_PAYROLL_CATEGORY].includes(sale.category))
     return 0;
   return Number(sale.manualIncome || 0);
 };
 
-export const getSaleAnalyticsIncome = (sale) =>
+export const getSaleAnalyticsIncome = (sale: Sale): number =>
   [SALON_SERVICES_CATEGORY, SALON_PAYROLL_CATEGORY].includes(sale.category)
     ? getSaleSalonCleanIncome(sale)
     : getSaleIncome(sale);
 
-export const getSaleCardAmount = (sale) => {
+export const getSaleCardAmount = (sale: Sale): number => {
   if (sale.category === SALON_PAYROLL_CATEGORY)
     return getSaleSalonCleanIncome(sale);
   if (sale.category !== SALON_SERVICES_CATEGORY) return getSaleIncome(sale);
@@ -368,27 +402,27 @@ export const RU_MONTHS_SHORT = [
 ];
 export const RU_WEEKDAYS = ["П", "В", "С", "Ч", "П", "С", "В"];
 
-export function formatHeaderDate(iso) {
+export function formatHeaderDate(iso: string | null | undefined): string {
   if (!iso) return "—";
   const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
   if (!y || !m || !d) return "—";
   return `${d} ${RU_MONTHS_SHORT[m - 1]} ${y} г.`;
 }
 
-export function isoToDDMMYYYY(iso) {
+export function isoToDDMMYYYY(iso: string | null | undefined): string {
   if (!iso) return "";
   const [y, m, d] = iso.split("-");
   if (!y || !m || !d) return "";
   return `${d}.${m}.${y}`;
 }
 
-export function ddmmyyyyToIso(text) {
+export function ddmmyyyyToIso(text: string): string | null {
   const m = text.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
   if (!m) return null;
   const day = parseInt(m[1], 10);
   const mon = parseInt(m[2], 10);
   const yr = parseInt(m[3], 10);
-  if (mon < 1 || mon > 12 || day < 1 || day > 31) return null;
+  if (mon < 1 || mon > 12 || day > 31) return null;
   const dt = new Date(yr, mon - 1, day);
   if (
     dt.getFullYear() !== yr ||

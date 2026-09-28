@@ -54,3 +54,7 @@ build/
 local.properties
 *.apk
 *.idsig
+
+# Signing keys live outside the repository (C:/Users/kas/android-keystores)
+*.jks
+*.keystore

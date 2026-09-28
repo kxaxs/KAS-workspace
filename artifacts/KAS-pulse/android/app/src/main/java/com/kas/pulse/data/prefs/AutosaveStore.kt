@@ -34,9 +34,9 @@ class AutosaveStore(context: Context) {
         val zoneTimesMs: LongArray,
         val activeDurationMs: Long,
         val lastKnownMs: Long,
-        /** EMA пульса алгоритма калорий (продолжение после сбоя). */
+        /** EMA пульса алгоритма калорий (до 2.15.0; формат сохранён, не используется). */
         val calEmaHr: Double = 0.0,
-        /** EMA нестабильности пульса алгоритма калорий. */
+        /** EMA нестабильности пульса (до 2.15.0; формат сохранён, не используется). */
         val calEmaInstability: Double = 0.0,
         // ── Спец-аналитика движения (2.14.0): продолжается после сбоя ─────────
         val steps: Int = 0,

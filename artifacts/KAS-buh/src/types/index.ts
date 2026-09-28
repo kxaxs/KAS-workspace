@@ -6,6 +6,8 @@ export interface Procedure {
   price: string;
   income: string;
   recalcFrom?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Client {
@@ -34,10 +36,10 @@ export interface Sale {
   category: string;
   items: SaleItem[];
   manualIncome: string;
-  tips: string;
+  tips: string | number;
   notes: string;
   isDeferred: boolean;
-  isCompleted: boolean;
+  isCompleted?: boolean;
   payrollType: string;
   tempProcName: string;
   tempProcPrice: string;

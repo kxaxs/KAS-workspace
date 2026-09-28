@@ -118,7 +118,7 @@ object MotionSourceManager {
     fun onChestRsc(speedMps: Double, cadenceSpm: Int) {
         if (!chestActive) return
         chest.onRscMeasurement(speedMps, cadenceSpm)
-        MotionChannel.update(chest.motionIntensity)
+        MotionChannel.update(chest.motionIntensity, 'c')   // датчик на теле (2.15.0)
         // B: шаги тренировки интегрируются в момент прихода пакета
         workoutRscSink?.invoke(cadenceSpm)
     }
@@ -230,8 +230,9 @@ object MotionSourceManager {
         val provider = activeProvider()
         val lvl = provider?.motionIntensity ?: -1
         if (lvl >= 0) {
-            MotionChannel.update(lvl)
-            MonitorStore.get(context).addMotion(lvl)
+            val src = if (chestActive) 'c' else 'd'   // источник для калорий умеренной (2.15.0)
+            MotionChannel.update(lvl, src)
+            MonitorStore.get(context).addMotion(lvl, src)
         } else {
             MotionChannel.clear()
         }

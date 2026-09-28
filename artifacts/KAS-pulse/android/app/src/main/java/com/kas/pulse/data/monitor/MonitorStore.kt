@@ -56,6 +56,8 @@ class MonitorStore private constructor(context: Context) {
         val sdnns = mutableListOf<Int>()
         val motTimes = mutableListOf<Long>()
         val motLevels = mutableListOf<Int>()
+        /** Источник сэмплов движения: 'c' — датчик на теле, 'd' — телефон (2.15.0). */
+        val motSources = mutableListOf<Char>()
         /** Каденс (шаги/мин) с активного источника каскада движения. */
         val cadTimes = mutableListOf<Long>()
         val cadLevels = mutableListOf<Int>()
@@ -122,14 +124,19 @@ class MonitorStore private constructor(context: Context) {
         return true
     }
 
-    /** Уровень движения (0–100) — не чаще, чем раз в 10 с. Поток: сенсор. */
+    /**
+     * Уровень движения (0–100) — не чаще, чем раз в 10 с. Поток: сенсор.
+     * src — источник сэмпла (2.15.0): 'c' — датчик на теле (нагрудник
+     * RSCS/IMU), 'd' — телефон (может лежать отдельно).
+     */
     @Synchronized
-    fun addMotion(level: Int, now: Long = System.currentTimeMillis()): Boolean {
+    fun addMotion(level: Int, src: Char = 'd', now: Long = System.currentTimeMillis()): Boolean {
         val rec = today()
         val last = rec.motTimes.lastOrNull() ?: 0L
         if (now - last < POINT_STEP_MS) return false
         rec.motTimes.add(now)
         rec.motLevels.add(level)
+        rec.motSources.add(src)
         return true
     }
 
@@ -158,6 +165,7 @@ class MonitorStore private constructor(context: Context) {
             sdnns.addAll(rec.sdnns)
             motTimes.addAll(rec.motTimes)
             motLevels.addAll(rec.motLevels)
+            motSources.addAll(rec.motSources)
             cadTimes.addAll(rec.cadTimes)
             cadLevels.addAll(rec.cadLevels)
             summary = rec.summary
@@ -237,6 +245,8 @@ class MonitorStore private constructor(context: Context) {
                 if (p.length() >= 2) {
                     rec.motTimes.add(p.optLong(0))
                     rec.motLevels.add(p.optInt(1))
+                    // источник (3-й элемент) появился в 2.15.0; старые записи — 'd'
+                    rec.motSources.add(if (p.length() >= 3) 'c' else 'd')
                 }
             }
             val cad = o.optJSONArray("cad")
@@ -289,7 +299,11 @@ class MonitorStore private constructor(context: Context) {
             o.put("rr", rr)
             val mot = JSONArray()
             for (i in rec.motTimes.indices) {
-                mot.put(JSONArray().put(rec.motTimes[i]).put(rec.motLevels[i]))
+                val row = JSONArray().put(rec.motTimes[i]).put(rec.motLevels[i])
+                // 3-й элемент "c" — источник «датчик на теле» (2.15.0); без
+                // метки — телефон (старые записи читаются как 'd')
+                if (i < rec.motSources.size && rec.motSources[i] == 'c') row.put("c")
+                mot.put(row)
             }
             if (mot.length() > 0) o.put("mot", mot)
             // каденс (шаги/мин) с источника каскада — появился в 2.13.0;
@@ -330,6 +344,7 @@ class MonitorStore private constructor(context: Context) {
                 rec.sdnns.clear()
                 rec.motTimes.clear()
                 rec.motLevels.clear()
+                rec.motSources.clear()
                 rec.cadTimes.clear()
                 rec.cadLevels.clear()
             }
@@ -375,6 +390,8 @@ class MonitorStore private constructor(context: Context) {
                         val p = mot.getJSONArray(j)
                         rec.motTimes.add(p.getLong(0))
                         rec.motLevels.add(p.getInt(1))
+                        // источник (3-й элемент) появился в 2.15.0; старые записи — 'd'
+                        rec.motSources.add(if (p.length() >= 3) 'c' else 'd')
                     }
                 }
                 if (o.has("cad")) {
