@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 declare const __IS_PWA__: boolean;
 
 const uid = () => (crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
-const APP_VERSION = "1.0.8";
+const APP_VERSION = "1.0.9";
 const AUTO_BACKUP_KEY = "wt_auto_backups";
 const AUTO_BACKUP_LAST_DATE_KEY = "wt_auto_backup_last_date";
 const AUTO_BACKUP_LIMIT = 7;
@@ -40,6 +40,57 @@ const createBackupPayload = (library, activeWorkout, history, exportedAt = new D
   history,
 });
 
+const isPlainObject = (value: any) => typeof value === "object" && value !== null && !Array.isArray(value);
+const sanitizeSet = (raw: any) => {
+  if (!isPlainObject(raw)) return null;
+  const reps = Number(raw.reps);
+  const weight = Number(raw.weight);
+  const timestamp = Number(raw.timestamp);
+  if (!Number.isFinite(reps) || !Number.isFinite(weight) || !Number.isFinite(timestamp)) return null;
+  return {
+    id: typeof raw.id === "string" && raw.id ? raw.id : uid(),
+    reps: Math.max(0, Math.round(reps)),
+    weight: Math.max(0, weight),
+    isBW: typeof raw.isBW === "boolean" ? raw.isBW : weight === 0,
+    timestamp,
+    templateId: typeof raw.templateId === "string" ? raw.templateId : "",
+    exerciseName: typeof raw.exerciseName === "string" && raw.exerciseName ? raw.exerciseName : "Упражнение",
+  };
+};
+const sanitizeTemplate = (raw: any) => {
+  if (!isPlainObject(raw) || typeof raw.name !== "string" || !raw.name.trim()) return null;
+  return { id: typeof raw.id === "string" && raw.id ? raw.id : uid(), name: raw.name.trim() };
+};
+const sanitizeActiveExercise = (raw: any) => {
+  if (!isPlainObject(raw)) return null;
+  return {
+    id: typeof raw.id === "string" && raw.id ? raw.id : uid(),
+    templateId: typeof raw.templateId === "string" ? raw.templateId : "",
+    name: typeof raw.name === "string" && raw.name.trim() ? raw.name.trim() : "Упражнение",
+    sets: Array.isArray(raw.sets) ? raw.sets.map(sanitizeSet).filter(Boolean) : [],
+    order: Number.isFinite(Number(raw.order)) ? Number(raw.order) : 0,
+  };
+};
+const sanitizeBackupData = (data: any) => {
+  if (!isPlainObject(data)) return null;
+  const library = Array.isArray(data.library) ? data.library.map(sanitizeTemplate).filter(Boolean) : null;
+  const activeWorkout = Array.isArray(data.activeWorkout) ? data.activeWorkout.map(sanitizeActiveExercise).filter(Boolean) : null;
+  const history = Array.isArray(data.history) ? data.history.map(sanitizeSet).filter(Boolean) : null;
+  if (!library && !activeWorkout && !history) return null;
+  return { library, activeWorkout, history };
+};
+const readPersistedNumber = (key: string, fallback: number) => {
+  if (!isStorageAvailable) return fallback;
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved == null) return fallback;
+    const parsed = JSON.parse(saved);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 const readAutoBackups = () => {
   if (!isStorageAvailable) return [];
   try {
@@ -64,9 +115,13 @@ const saveDailyAutoBackup = (library, activeWorkout, history) => {
     data: createBackupPayload(library, activeWorkout, history, createdAt),
   };
   const next = [snapshot, ...readAutoBackups().filter((item) => item?.date !== date)].slice(0, AUTO_BACKUP_LIMIT);
-  localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(next));
-  localStorage.setItem(AUTO_BACKUP_LAST_DATE_KEY, date);
-  return true;
+  try {
+    localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(next));
+    localStorage.setItem(AUTO_BACKUP_LAST_DATE_KEY, date);
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 const isStorageAvailable = (() => {
@@ -80,7 +135,7 @@ const isStorageAvailable = (() => {
   }
 })();
 
-function useLocalStorage(key, initialValue) {
+function useLocalStorage(key: string, initialValue: any) {
   const [value, setValue] = useState(() => {
     if (!isStorageAvailable) return initialValue;
     try {
@@ -90,7 +145,7 @@ function useLocalStorage(key, initialValue) {
       return initialValue;
     }
   });
-  const setStored = (next) => {
+  const setStored = useCallback((next: any) => {
     setValue((prev) => {
       const value = typeof next === "function" ? next(prev) : next;
       if (isStorageAvailable) {
@@ -98,7 +153,7 @@ function useLocalStorage(key, initialValue) {
       }
       return value;
     });
-  };
+  }, [key]);
   return [value, setStored];
 }
 
@@ -214,15 +269,48 @@ function TimerWidget() {
   const [timerMode, setTimerMode] = useLocalStorage("wt_timer_mode", "timer");
   const [baseDuration, setBaseDuration] = useLocalStorage("wt_timer_duration", 60000);
   const [lastTimerDuration, setLastTimerDuration] = useLocalStorage("wt_timer_last_duration", baseDuration);
-  const [timeLeft, setTimeLeft] = useLocalStorage("wt_timer_left", lastTimerDuration || baseDuration);
+  const [timeLeft, setTimeLeftState] = useState(() => readPersistedNumber("wt_timer_left", lastTimerDuration || baseDuration));
   const [running, setRunning] = useLocalStorage("wt_timer_running", false);
   const [enabled, setEnabled] = useLocalStorage("wt_timer_enabled", true);
-  const [stopwatchTime, setStopwatchTime] = useLocalStorage("wt_stopwatch_time", 0);
+  const [stopwatchTime, setStopwatchTime] = useState(() => readPersistedNumber("wt_stopwatch_time", 0));
   const [stopwatchRunning, setStopwatchRunning] = useLocalStorage("wt_stopwatch_running", false);
   const [popup, setPopup] = useState(false);
   const last = useRef(Date.now());
   const stopwatchLast = useRef(Date.now());
   const audioContextRef = useRef(null);
+  const timeLeftRef = useRef(timeLeft);
+  const timeLeftPersistRef = useRef(0);
+  const stopwatchPersistRef = useRef(0);
+
+  const setTimeLeft = useCallback((value: number) => {
+    timeLeftRef.current = value;
+    setTimeLeftState(value);
+  }, []);
+
+  // Персистим значения таймера/секундомера не чаще раза в секунду (раньше было 20 записей/сек)
+  useEffect(() => {
+    if (!isStorageAvailable) return;
+    const write = () => {
+      timeLeftPersistRef.current = Date.now();
+      try { localStorage.setItem("wt_timer_left", JSON.stringify(timeLeft)); } catch {}
+    };
+    const elapsed = Date.now() - timeLeftPersistRef.current;
+    if (elapsed >= 1000) { write(); return; }
+    const id = window.setTimeout(write, 1000 - elapsed);
+    return () => window.clearTimeout(id);
+  }, [timeLeft]);
+
+  useEffect(() => {
+    if (!isStorageAvailable) return;
+    const write = () => {
+      stopwatchPersistRef.current = Date.now();
+      try { localStorage.setItem("wt_stopwatch_time", JSON.stringify(stopwatchTime)); } catch {}
+    };
+    const elapsed = Date.now() - stopwatchPersistRef.current;
+    if (elapsed >= 1000) { write(); return; }
+    const id = window.setTimeout(write, 1000 - elapsed);
+    return () => window.clearTimeout(id);
+  }, [stopwatchTime]);
 
   const playTimerAlarm = async () => {
     const source = isStorageAvailable ? (localStorage.getItem("wt_alarm_source") || "builtin") : "builtin";
@@ -292,22 +380,22 @@ function TimerWidget() {
       const now = Date.now();
       const delta = now - last.current;
       last.current = now;
-      setTimeLeft((prev) => {
-        const next = prev - delta;
-        if (next <= 0) {
-          setRunning(false);
-          playTimerAlarm();
-          navigator.vibrate?.([800, 200, 800, 200, 800, 200, 800, 200, 800, 200, 800, 200, 800]);
-          if (!__IS_PWA__) {
-            import("@capacitor/haptics").then(({ Haptics }) => {
-              const vibrateLoop = (count) => { if (count <= 0) return; Haptics.vibrate({ duration: 800 }).then(() => setTimeout(() => vibrateLoop(count - 1), 300)); };
-              vibrateLoop(7);
-            }).catch(() => {});
-          }
-          return 0;
-        }
-        return next;
-      });
+      const next = timeLeftRef.current - delta;
+      if (next > 0) {
+        setTimeLeft(next);
+        return;
+      }
+      // Сигналы срабатывают один раз вне state-updater'а (раньше StrictMode мог вызвать их дважды)
+      setTimeLeft(0);
+      setRunning(false);
+      playTimerAlarm();
+      navigator.vibrate?.([800, 200, 800, 200, 800, 200, 800, 200, 800, 200, 800, 200, 800]);
+      if (!__IS_PWA__) {
+        import("@capacitor/haptics").then(({ Haptics }) => {
+          const vibrateLoop = (count: number) => { if (count <= 0) return; Haptics.vibrate({ duration: 800 }).then(() => setTimeout(() => vibrateLoop(count - 1), 300)); };
+          vibrateLoop(7);
+        }).catch(() => {});
+      }
     }, 50);
     return () => clearInterval(id);
   }, [running, enabled, setTimeLeft, setRunning]);
@@ -780,6 +868,8 @@ function SettingsModal({ library, activeWorkout, history, setLibrary, setActiveW
   const [customFileName, setCustomFileName] = useState("");
   const audioInputRef = useRef(null);
   const testAudioRef = useRef(null);
+  const [autoBackups] = useState<any[]>(() => readAutoBackups());
+  const [confirmRestoreId, setConfirmRestoreId] = useState<any>(null);
 
   useEffect(() => {
     loadAudioFile().then((data) => {
@@ -812,6 +902,17 @@ function SettingsModal({ library, activeWorkout, history, setLibrary, setActiveW
     setConfirmDeleteAudio(false);
     handleAlarmSourceChange("builtin");
     showToast("Мелодия удалена");
+  };
+
+  const restoreAutoBackup = (snapshot: any) => {
+    const parsed = sanitizeBackupData(snapshot?.data);
+    if (!parsed) { showToast("Бэкап поврежден"); return; }
+    if (parsed.library) setLibrary(parsed.library);
+    if (parsed.activeWorkout) setActiveWorkout(parsed.activeWorkout);
+    if (parsed.history) setHistory(parsed.history);
+    setConfirmRestoreId(null);
+    showToast("Данные восстановлены");
+    closeModal();
   };
 
   const testAlarm = async () => {
@@ -906,40 +1007,8 @@ function SettingsModal({ library, activeWorkout, history, setLibrary, setActiveW
     setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
     showToast("Экспорт завершен");
   };
-  const importData = (event) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const data = JSON.parse(reader.result); if (Array.isArray(data.library)) setLibrary(data.library); if (Array.isArray(data.activeWorkout)) setActiveWorkout(data.activeWorkout); if (Array.isArray(data.history)) setHistory(data.history); showToast("Импорт завершен"); closeModal(); } catch { showToast("Ошибка файла"); } finally { if (fileInputRef.current) fileInputRef.current.value = ""; } }; reader.readAsText(file); };
-  return <ModalShell title="НАСТРОЙКИ" closeModal={closeModal}><div className="p-4 space-y-6 overflow-y-auto no-scrollbar"><div className="space-y-3"><h3 className="text-xs font-bold mutedtext uppercase text-center">МЕЛОДИЯ ТАЙМЕРА</h3><div className="w-[70%] mx-auto space-y-2"><button onClick={() => handleAlarmSourceChange("builtin")} className={`w-full h-10 rounded-lg font-bold text-xs flex items-center justify-center ${alarmSource === "builtin" ? "primary border" : "muted mutedtext"}`} style={alarmSource === "builtin" ? { background: "hsl(var(--primary)/.1)", borderColor: "hsl(var(--primary)/.3)" } : {}}>ВСТРОЕННЫЙ СИГНАЛ</button><button onClick={() => customFileName ? handleAlarmSourceChange("custom") : audioInputRef.current?.click()} className={`w-full h-10 rounded-lg font-bold text-xs flex items-center justify-center ${alarmSource === "custom" ? "primary border" : "muted mutedtext"}`} style={alarmSource === "custom" ? { background: "hsl(var(--primary)/.1)", borderColor: "hsl(var(--primary)/.3)" } : {}}>СВОЙ ФАЙЛ{customFileName ? ` ✓` : ""}</button>{customFileName && <p className="text-[10px] mutedtext text-center truncate">♪ {customFileName}</p>}<div className="flex gap-2"><label className="flex-1 h-9 rounded-lg font-bold text-[10px] flex items-center justify-center cursor-pointer muted mutedtext">ВЫБРАТЬ<input ref={audioInputRef} type="file" accept="audio/*" className="hidden" onChange={handleAudioFileSelect} /></label><button onClick={testAlarm} className="flex-1 h-9 rounded-lg font-bold text-[10px] flex items-center justify-center muted primary">▶ ТЕСТ</button>{customFileName && !confirmDeleteAudio && <button onClick={() => setConfirmDeleteAudio(true)} className="flex-1 h-9 rounded-lg font-bold text-[10px] flex items-center justify-center danger" style={{ background: "hsl(var(--danger)/.1)" }}>УДАЛИТЬ</button>}</div>{confirmDeleteAudio && <div className="flex gap-2"><button onClick={handleDeleteAudio} className="flex-1 h-9 rounded-lg font-bold text-[10px] flex items-center justify-center text-white bgdanger">ДА, УДАЛИТЬ</button><button onClick={() => setConfirmDeleteAudio(false)} className="flex-1 h-9 rounded-lg font-bold text-[10px] flex items-center justify-center muted mutedtext">ОТМЕНА</button></div>}</div></div><div className="space-y-3"><h3 className="text-xs font-bold mutedtext uppercase text-center">ДАННЫЕ</h3><button onClick={exportData} className="w-[70%] mx-auto h-12 rounded-lg font-bold primary border flex items-center justify-center gap-2" style={{ background: "hsl(var(--primary)/.1)", borderColor: "hsl(var(--primary)/.2)" }}><ExportIcon className="w-5 h-5" />ЭКСПОРТ ДАННЫХ</button><label className="w-[70%] mx-auto flex items-center justify-center gap-2 h-12 rounded-lg font-bold cursor-pointer" style={{ background: "rgba(59,130,246,.1)", color: "#3b82f6", border: "1px solid rgba(59,130,246,.2)" }}><ImportIcon className="w-5 h-5" />ИМПОРТ ДАННЫХ<input ref={fileInputRef} type="file" accept=".json,application/json" className="hidden" onChange={importData} /></label></div><div className="space-y-3"><h3 className="text-xs font-bold mutedtext uppercase text-center">ОПАСНАЯ ЗОНА</h3>{confirmClearAll ? <div className="w-[70%] mx-auto space-y-2"><p className="text-xs mutedtext text-center leading-relaxed">Удалить все упражнения, карточки, историю и статистику?</p><div className="grid grid-cols-2 gap-2"><button onClick={() => { setLibrary([]); setActiveWorkout([]); setHistory([]); showToast("Очищено"); closeModal(); }} className="h-12 bgdanger text-white rounded-lg font-bold text-xs">УДАЛИТЬ</button><button onClick={() => setConfirmClearAll(false)} className="h-12 muted mutedtext rounded-lg font-bold text-xs">ОТМЕНА</button></div></div> : <button onClick={() => setConfirmClearAll(true)} className="w-[70%] mx-auto block h-12 danger rounded-lg font-bold" style={{ background: "hsl(var(--danger)/.1)", border: "1px solid hsl(var(--danger)/.2)" }}>ОЧИСТИТЬ ВСЕ ДАННЫЕ</button>}</div><div className="text-center pt-4 border-t borderx"><p className="text-[10px] font-mono mutedtext uppercase">ВЕРСИЯ 1.0.8</p></div></div></ModalShell>;
-}
-
-function NewReceiptModal({ closeModal }) {
-  const [deferredPayment, setDeferredPayment] = useLocalStorage("wt_deferred_payment", false);
-
-  return (
-    <ModalShell title="НОВЫЙ ЧЕК" closeModal={closeModal}>
-      <div className="p-4 space-y-4">
-        <div className="flex items-center justify-between py-3 px-4 card border borderx rounded-xl">
-          <div>
-            <p className="font-bold text-sm">Отсроченный платёж</p>
-            <p className="text-xs mutedtext mt-0.5">
-              {deferredPayment ? "Включено" : "Выключено"}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setDeferredPayment((v) => !v)}
-            className={`relative w-12 h-7 rounded-full transition-colors duration-200 focus:outline-none`}
-            style={deferredPayment ? { background: "hsl(var(--primary))" } : { background: "hsl(var(--muted))" }}
-            aria-pressed={deferredPayment}
-          >
-            <span
-              className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 ${
-                deferredPayment ? "translate-x-5" : "translate-x-0"
-              }`}
-            />
-          </button>
-        </div>
-      </div>
-    </ModalShell>
-  );
+  const importData = (event) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = sanitizeBackupData(JSON.parse(String(reader.result))); if (!parsed) { showToast("Ошибка файла"); return; } if (parsed.library) setLibrary(parsed.library); if (parsed.activeWorkout) setActiveWorkout(parsed.activeWorkout); if (parsed.history) setHistory(parsed.history); showToast("Импорт завершен"); closeModal(); } catch { showToast("Ошибка файла"); } finally { if (fileInputRef.current) fileInputRef.current.value = ""; } }; reader.readAsText(file); };
+  return <ModalShell title="НАСТРОЙКИ" closeModal={closeModal}><div className="p-4 space-y-6 overflow-y-auto no-scrollbar"><div className="space-y-3"><h3 className="text-xs font-bold mutedtext uppercase text-center">МЕЛОДИЯ ТАЙМЕРА</h3><div className="w-[70%] mx-auto space-y-2"><button onClick={() => handleAlarmSourceChange("builtin")} className={`w-full h-10 rounded-lg font-bold text-xs flex items-center justify-center ${alarmSource === "builtin" ? "primary border" : "muted mutedtext"}`} style={alarmSource === "builtin" ? { background: "hsl(var(--primary)/.1)", borderColor: "hsl(var(--primary)/.3)" } : {}}>ВСТРОЕННЫЙ СИГНАЛ</button><button onClick={() => customFileName ? handleAlarmSourceChange("custom") : audioInputRef.current?.click()} className={`w-full h-10 rounded-lg font-bold text-xs flex items-center justify-center ${alarmSource === "custom" ? "primary border" : "muted mutedtext"}`} style={alarmSource === "custom" ? { background: "hsl(var(--primary)/.1)", borderColor: "hsl(var(--primary)/.3)" } : {}}>СВОЙ ФАЙЛ{customFileName ? ` ✓` : ""}</button>{customFileName && <p className="text-[10px] mutedtext text-center truncate">♪ {customFileName}</p>}<div className="flex gap-2"><label className="flex-1 h-9 rounded-lg font-bold text-[10px] flex items-center justify-center cursor-pointer muted mutedtext">ВЫБРАТЬ<input ref={audioInputRef} type="file" accept="audio/*" className="hidden" onChange={handleAudioFileSelect} /></label><button onClick={testAlarm} className="flex-1 h-9 rounded-lg font-bold text-[10px] flex items-center justify-center muted primary">▶ ТЕСТ</button>{customFileName && !confirmDeleteAudio && <button onClick={() => setConfirmDeleteAudio(true)} className="flex-1 h-9 rounded-lg font-bold text-[10px] flex items-center justify-center danger" style={{ background: "hsl(var(--danger)/.1)" }}>УДАЛИТЬ</button>}</div>{confirmDeleteAudio && <div className="flex gap-2"><button onClick={handleDeleteAudio} className="flex-1 h-9 rounded-lg font-bold text-[10px] flex items-center justify-center text-white bgdanger">ДА, УДАЛИТЬ</button><button onClick={() => setConfirmDeleteAudio(false)} className="flex-1 h-9 rounded-lg font-bold text-[10px] flex items-center justify-center muted mutedtext">ОТМЕНА</button></div>}</div></div><div className="space-y-3"><h3 className="text-xs font-bold mutedtext uppercase text-center">ДАННЫЕ</h3><button onClick={exportData} className="w-[70%] mx-auto h-12 rounded-lg font-bold primary border flex items-center justify-center gap-2" style={{ background: "hsl(var(--primary)/.1)", borderColor: "hsl(var(--primary)/.2)" }}><ExportIcon className="w-5 h-5" />ЭКСПОРТ ДАННЫХ</button><label className="w-[70%] mx-auto flex items-center justify-center gap-2 h-12 rounded-lg font-bold cursor-pointer" style={{ background: "rgba(59,130,246,.1)", color: "#3b82f6", border: "1px solid rgba(59,130,246,.2)" }}><ImportIcon className="w-5 h-5" />ИМПОРТ ДАННЫХ<input ref={fileInputRef} type="file" accept=".json,application/json" className="hidden" onChange={importData} /></label></div><div className="space-y-3"><h3 className="text-xs font-bold mutedtext uppercase text-center">АВТОБЭКАПЫ</h3>{autoBackups.length === 0 ? <p className="text-[10px] mutedtext text-center px-6 leading-relaxed">Пока нет ни одного автобэкапа. Они создаются автоматически раз в день, хранится 7 последних.</p> : <><div className="w-[85%] mx-auto space-y-2">{autoBackups.map((snapshot) => <div key={snapshot.id || snapshot.date} className="card border borderx rounded-lg p-2.5 flex items-center justify-between gap-2"><div className="min-w-0"><p className="text-xs font-bold truncate">{snapshot.date}</p><p className="text-[10px] mutedtext font-mono">{snapshot.data?.history?.length ?? 0} подх. · {snapshot.data?.library?.length ?? 0} упр.{snapshot.createdAt ? ` · ${timeLabel(snapshot.createdAt)}` : ""}</p></div>{confirmRestoreId === (snapshot.id || snapshot.date) ? <div className="flex gap-1 shrink-0"><button onClick={() => restoreAutoBackup(snapshot)} className="text-[10px] font-bold primary px-2 py-1 rounded" style={{ background: "hsl(var(--primary)/.12)" }}>ТОЧНО?</button><button onClick={() => setConfirmRestoreId(null)} className="text-[10px] font-bold mutedtext muted px-2 py-1 rounded">НЕТ</button></div> : <button onClick={() => setConfirmRestoreId(snapshot.id || snapshot.date)} className="text-[10px] font-bold primary border borderx px-2 py-1 rounded shrink-0">ВОССТАНОВИТЬ</button>}</div>)}</div><p className="text-[10px] mutedtext text-center px-6 leading-relaxed">Восстановление заменит текущие данные данными из выбранного автобэкапа.</p></>}</div><div className="space-y-3"><h3 className="text-xs font-bold mutedtext uppercase text-center">ОПАСНАЯ ЗОНА</h3>{confirmClearAll ? <div className="w-[70%] mx-auto space-y-2"><p className="text-xs mutedtext text-center leading-relaxed">Удалить все упражнения, карточки, историю и статистику?</p><div className="grid grid-cols-2 gap-2"><button onClick={() => { setLibrary([]); setActiveWorkout([]); setHistory([]); showToast("Очищено"); closeModal(); }} className="h-12 bgdanger text-white rounded-lg font-bold text-xs">УДАЛИТЬ</button><button onClick={() => setConfirmClearAll(false)} className="h-12 muted mutedtext rounded-lg font-bold text-xs">ОТМЕНА</button></div></div> : <button onClick={() => setConfirmClearAll(true)} className="w-[70%] mx-auto block h-12 danger rounded-lg font-bold" style={{ background: "hsl(var(--danger)/.1)", border: "1px solid hsl(var(--danger)/.2)" }}>ОЧИСТИТЬ ВСЕ ДАННЫЕ</button>}</div><div className="text-center pt-4 border-t borderx"><p className="text-[10px] font-mono mutedtext uppercase">ВЕРСИЯ {APP_VERSION}</p></div></div></ModalShell>;
 }
 
 interface RaspiModalProps {
@@ -1199,16 +1268,14 @@ export default function App() {
   const dragFrameRef = useRef(null);
   const autoScrollFrameRef = useRef(null);
   const autoScrollSpeedRef = useRef(0);
-  const shiftFrameRef = useRef(null);
-  const lastDragTargetRef = useRef(null);
   const dropIndexRef = useRef(null);
   const dragFromIndexRef = useRef(null);
   const justDraggedRef = useRef(false);
   const activeWorkoutRef = useRef([]);
   const showToast = (msg) => { clearTimeout(toastTimeoutRef.current); setToast(msg); toastTimeoutRef.current = setTimeout(() => setToast(null), 2200); };
   useEffect(() => () => clearTimeout(toastTimeoutRef.current), []);
-  useEffect(() => { activeModalRef.current = activeModal; setTimeout(armBackTrap, 0); }, [activeModal]);
-  useEffect(() => { selectedExerciseHistoryRef.current = selectedExerciseHistory; setTimeout(armBackTrap, 0); }, [selectedExerciseHistory]);
+  useEffect(() => { activeModalRef.current = activeModal; }, [activeModal]);
+  useEffect(() => { selectedExerciseHistoryRef.current = selectedExerciseHistory; }, [selectedExerciseHistory]);
   useEffect(() => { exitArmedRef.current = exitArmed; }, [exitArmed]);
   useEffect(() => { navStackRef.current = navStack; }, [navStack]);
   useEffect(() => { activeWorkoutRef.current = activeWorkout; }, [activeWorkout]);
@@ -1304,9 +1371,7 @@ export default function App() {
     autoScrollFrameRef.current = null;
     autoScrollSpeedRef.current = 0;
     longPressTimerRef.current = null;
-    if (shiftFrameRef.current) cancelAnimationFrame(shiftFrameRef.current);
     draggingItemRef.current = null;
-    lastDragTargetRef.current = null;
     reorderModeRef.current = false;
     setReorderMode(false);
     setDraggingId(null);
@@ -1329,24 +1394,6 @@ export default function App() {
     }, 2000);
     return () => clearTimeout(timeoutId);
   }, [exitArmed]);
-  const armBackTrap = () => {
-    try {
-      window.history.pushState({ route: "guard-a" }, "");
-      window.history.pushState({ route: "guard-b" }, "");
-    } catch {}
-  };
-  const blockSystemBack = armSystemBackTrap;
-  const simulateVirtualTap = () => {
-    requestAnimationFrame(() => {
-      try {
-        const target = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2) || document.body;
-        document.body.focus?.();
-        target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
-        target.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerType: "touch" }));
-        target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
-      } catch {}
-    });
-  };
   const applyRoute = (state) => {
     // Восстанавливаем экран по состоянию из Triple Stack.
     const route = state?.route || "home";
@@ -1598,7 +1645,6 @@ export default function App() {
     };
     const startDragging = (id, y) => {
       draggingItemRef.current = id;
-      lastDragTargetRef.current = null;
       dropIndexRef.current = [...activeWorkoutRef.current].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).findIndex((item) => item.id === id);
       dragFromIndexRef.current = dropIndexRef.current;
       dragStartYRef.current = y;
@@ -1726,7 +1772,6 @@ export default function App() {
         stopAutoScroll();
         commitDrop();
         draggingItemRef.current = null;
-        lastDragTargetRef.current = null;
         dropIndexRef.current = null;
         dragFromIndexRef.current = null;
         setDraggingId(null);
@@ -1755,7 +1800,6 @@ export default function App() {
       clearTimeout(longPressTimerRef.current);
       if (dragFrameRef.current) cancelAnimationFrame(dragFrameRef.current);
       if (autoScrollFrameRef.current) cancelAnimationFrame(autoScrollFrameRef.current);
-      if (shiftFrameRef.current) cancelAnimationFrame(shiftFrameRef.current);
     };
   }, [setActiveWorkout]);
   const orderedWorkout = useMemo(() => [...activeWorkout].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)), [activeWorkout]);
@@ -1807,7 +1851,6 @@ export default function App() {
         {selectedExerciseHistory && <ExerciseHistoryModal exercise={selectedExerciseHistory} history={workoutHistory} closeModal={closeModal} />}
         {activeModal === "settings" && <SettingsModal library={library} activeWorkout={activeWorkout} history={workoutHistory} setLibrary={setLibrary} setActiveWorkout={setActiveWorkout} setHistory={setWorkoutHistory} closeModal={closeModal} showToast={showToast} />}
         {activeModal === "clear-main" && <ClearMainScreenModal closeModal={closeModal} clearMainScreen={() => { setActiveWorkout([]); setScreenDate(todayKey()); closeModal(); showToast("Главный экран очищен"); }} />}
-        {activeModal === "new-receipt" && <NewReceiptModal closeModal={closeModal} />}
         {activeModal === "raspi" && (
           <RaspiModal
             library={library}

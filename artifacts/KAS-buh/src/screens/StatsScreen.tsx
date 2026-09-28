@@ -2,6 +2,7 @@ import React from 'react';
 import { useAppUI } from '../context/AppUIContext';
 import { Search, BarChart3, ChevronRight, ChevronLeft, Calendar as CalendarIcon, Check } from 'lucide-react';
 import { InlineDatePickerCard } from '../components/ui-core';
+import { AutoFitText } from '../components/AutoFitText';
 import { CURRENCY, CATEGORIES, getToday, isoToDDMMYYYY, formatMonthLabel } from '../lib/app-core';
 
 export function StatsScreen() {
@@ -299,17 +300,23 @@ export function StatsScreen() {
                 </p>
               </div>
               
-              <div className="text-center font-mono text-[35px] leading-none font-black tracking-tight w-full pb-1 pt-1">
-                {(periodStats.turnover || 0).toLocaleString()}
-              </div>
+              <AutoFitText
+                text={(periodStats.turnover || 0).toLocaleString()}
+                baseFontSize={35}
+                minFontSize={14}
+                className="text-center font-mono leading-none font-black tracking-tight w-full pb-1 pt-1"
+              />
 
               <div className="border-t border-white/5 pt-2 text-center w-full">
                 <div className="text-xs leading-tight font-black uppercase tracking-widest text-gray-500">
                   Начисление
                 </div>
-                <div className="font-mono text-[35px] leading-none font-black text-[#6B5BAE] tracking-tight mt-1">
-                  {(periodStats.accrual || 0).toLocaleString()}
-                </div>
+                <AutoFitText
+                  text={(periodStats.accrual || 0).toLocaleString()}
+                  baseFontSize={35}
+                  minFontSize={14}
+                  className="font-mono leading-none font-black text-[#6B5BAE] tracking-tight mt-1 w-full text-center"
+                />
               </div>
             </button>
 
@@ -323,33 +330,48 @@ export function StatsScreen() {
                   Итого Доход
                 </p>
               </div>
-              <div className="w-full text-center font-mono text-[32px] leading-none font-black text-[#6B5BAE] pb-2">
-                {(periodStats.income || 0).toLocaleString()}
-              </div>
+              <AutoFitText
+                text={(periodStats.income || 0).toLocaleString()}
+                baseFontSize={32}
+                minFontSize={14}
+                className="w-full text-center font-mono leading-none font-black text-[#6B5BAE] pb-2"
+              />
               <div className="flex flex-col flex-1 justify-evenly w-full border-t border-[#6B5BAE]/20 pt-2">
-                <div className="flex items-center justify-between font-bold uppercase tracking-wider">
-                  <span className="text-[10.5px] text-emerald-400">Домашние</span>
-                  <span className="font-mono text-[16px] leading-none text-white/85">
-                    {(periodStats.homeIncome || 0).toLocaleString()}
-                  </span>
+                <div className="flex items-center justify-between gap-1 font-bold uppercase tracking-wider">
+                  <span className="shrink-0 text-[10.5px] text-emerald-400">Домашние</span>
+                  <AutoFitText
+                    text={(periodStats.homeIncome || 0).toLocaleString()}
+                    baseFontSize={16}
+                    minFontSize={9}
+                    className="min-w-0 flex-1 text-right font-mono leading-none text-white/85"
+                  />
                 </div>
-                <div className="flex items-center justify-between font-bold uppercase tracking-wider">
-                  <span className="text-[10.5px] text-sky-400">Салон зп</span>
-                  <span className="font-mono text-[16px] leading-none text-white/85">
-                    {(periodStats.salonCleanIncome || 0).toLocaleString()}
-                  </span>
+                <div className="flex items-center justify-between gap-1 font-bold uppercase tracking-wider">
+                  <span className="shrink-0 text-[10.5px] text-sky-400">Салон зп</span>
+                  <AutoFitText
+                    text={(periodStats.salonCleanIncome || 0).toLocaleString()}
+                    baseFontSize={16}
+                    minFontSize={9}
+                    className="min-w-0 flex-1 text-right font-mono leading-none text-white/85"
+                  />
                 </div>
-                <div className="flex items-center justify-between font-bold uppercase tracking-wider">
-                  <span className="text-[10.5px] text-pink-400">Чаевые</span>
-                  <span className="font-mono text-[16px] leading-none text-white/85">
-                    {(periodStats.tipsAmount || 0).toLocaleString()}
-                  </span>
+                <div className="flex items-center justify-between gap-1 font-bold uppercase tracking-wider">
+                  <span className="shrink-0 text-[10.5px] text-pink-400">Чаевые</span>
+                  <AutoFitText
+                    text={(periodStats.tipsAmount || 0).toLocaleString()}
+                    baseFontSize={16}
+                    minFontSize={9}
+                    className="min-w-0 flex-1 text-right font-mono leading-none text-white/85"
+                  />
                 </div>
-                <div className="flex items-center justify-between font-bold uppercase tracking-wider">
-                  <span className="text-[10.5px] text-amber-400">Калым</span>
-                  <span className="font-mono text-[16px] leading-none text-white/85">
-                    {(periodStats.kalymIncome || 0).toLocaleString()}
-                  </span>
+                <div className="flex items-center justify-between gap-1 font-bold uppercase tracking-wider">
+                  <span className="shrink-0 text-[10.5px] text-amber-400">Калым</span>
+                  <AutoFitText
+                    text={(periodStats.kalymIncome || 0).toLocaleString()}
+                    baseFontSize={16}
+                    minFontSize={9}
+                    className="min-w-0 flex-1 text-right font-mono leading-none text-white/85"
+                  />
                 </div>
               </div>
             </button>

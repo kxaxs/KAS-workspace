@@ -49,6 +49,7 @@ import { useReminders } from "./hooks/useReminders";
 import { useBackupIO } from "./hooks/useBackupIO";
 import { useStatsData } from "./hooks/useStatsData";
 import { calculateStats, getReportSaleAmount } from "./lib/stats";
+import { AutoFitText } from "./components/AutoFitText";
 export default function App() {
   const activeTab = useAppStore(s => s.activeTab);
   const setActiveTab = useAppStore(s => s.setActiveTab);
@@ -3664,20 +3665,27 @@ export default function App() {
               );
 
               return statsBreakdownType === "turnover" ? (
-                <div className="mt-2 flex items-end justify-between">
-                  <div className="font-mono text-2xl font-black text-white leading-none">
-                    {breakdownTotal.turnover.toLocaleString()} {CURRENCY}
-                  </div>
-                  <div className="text-right flex items-end">
-                    <div className="font-mono text-[22px] font-black text-[#6B5BAE] leading-none">
-                      {breakdownTotal.accrual.toLocaleString()} {CURRENCY}
-                    </div>
-                  </div>
+                <div className="mt-2 flex items-end justify-between gap-2">
+                  <AutoFitText
+                    text={`${breakdownTotal.turnover.toLocaleString()} ${CURRENCY}`}
+                    baseFontSize={24}
+                    minFontSize={12}
+                    className="min-w-0 flex-1 font-mono font-black text-white leading-none"
+                  />
+                  <AutoFitText
+                    text={`${breakdownTotal.accrual.toLocaleString()} ${CURRENCY}`}
+                    baseFontSize={22}
+                    minFontSize={12}
+                    className="min-w-0 flex-1 text-right font-mono font-black text-[#6B5BAE] leading-none"
+                  />
                 </div>
               ) : (
-                <div className="mt-2 font-mono text-2xl font-black text-[#6B5BAE]">
-                  {breakdownTotal.income.toLocaleString()} {CURRENCY}
-                </div>
+                <AutoFitText
+                  text={`${breakdownTotal.income.toLocaleString()} ${CURRENCY}`}
+                  baseFontSize={24}
+                  minFontSize={12}
+                  className="mt-2 w-full font-mono font-black text-[#6B5BAE]"
+                />
               );
             })()}
           </div>
