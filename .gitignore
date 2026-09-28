@@ -59,6 +59,12 @@ local.properties
 *.jks
 *.keystore
 
+# Независимые git-репозитории проектов (у каждого свой .git внутри).
+# Корневой репозиторий их НЕ отслеживает; коммиты по проекту — только в его репозитории.
+artifacts/KAS-aktive/
+artifacts/KAS-buh/
+artifacts/KAS-pulse/
+
 # KAS-pulse — отдельный репозиторий (artifacts/KAS-pulse/.git): в корне
 # не отслеживается, чтобы add -A коммиты других проектов его не захватывали
 artifacts/KAS-pulse/
