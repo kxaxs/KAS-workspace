@@ -58,3 +58,7 @@ local.properties
 # Signing keys live outside the repository (C:/Users/kas/android-keystores)
 *.jks
 *.keystore
+
+# KAS-pulse — отдельный репозиторий (artifacts/KAS-pulse/.git): в корне
+# не отслеживается, чтобы add -A коммиты других проектов его не захватывали
+artifacts/KAS-pulse/

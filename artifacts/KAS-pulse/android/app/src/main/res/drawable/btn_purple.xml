@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Фиолетовая кнопка «🤖 ИИ-разбор дня» (карточка заключения) -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="#7C4DFF"/>
-    <corners android:radius="12dp"/>
-</shape>
