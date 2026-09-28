@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(./gradlew assembleRelease)",
+      "Bash(npx cap *)",
+      "Bash(./gradlew assembleRelease --rerun-tasks)",
+      "Bash(keytool -genkey -v -keystore \"c:/Users/kas/Desktop/android gui/downloads/debug.keystore\" -storepass android -alias kas -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname \"CN=Kas, O=Kas, OU=Kas\")",
+      "Bash(./gradlew assembleDebug)",
+      "Bash(./gradlew clean *)",
+      "Bash(grep -o '\"[^\"]{5,80}\"' \"C:\\\\Users\\\\kas\\\\Desktop\\\\android gui\\\\downloads\\\\kas-buhgalteriya-pwa\\\\assets\\\\index-BstERQ35.js\")",
+      "Bash(grep -oE '\"[^\"]{3,100}\"' \"C:\\\\Users\\\\kas\\\\Desktop\\\\android gui\\\\downloads\\\\kas-buhgalteriya-pwa\\\\assets\\\\index-BstERQ35.js\")",
+      "Bash(grep -vE \"^\\(react_|__|__react|Error|undefined|null|true|false|function|return|var|const|let|=>|javascript:|http|data:|blob:|\\\\$\\\\{|innerHTML|animation|transition|webkit|moz|ms|color|cursor|font|textAlign|background|opacity|zIndex|display|position|top|left|right|bottom|width|height|flex|grid|alignItems|justifyContent|padding|margin|border|radius|shadow|transform|transitionDuration|className|style|src|href|onClick|onChange|onKeyDown|tabIndex|placeholder|rows|cols|maxLength|type|id|key|defaultValue|value|checked|selected|disabled|autofocus|readonly|required|min|max|step|pattern|title|alt|autocomplete|aria|role|data-|rel|charset|accesskey|content\\)\")",
+      "Bash(grep -oE '\"\\\\^[А-Яа-яёЁa-zA-Z ]{2,60}\"' \"C:\\\\Users\\\\kas\\\\Desktop\\\\android gui\\\\downloads\\\\kas-buhgalteriya-pwa\\\\assets\\\\index-BstERQ35.js\")",
+      "Bash(grep -oE '\"[А-Яа-яЁ][А-Яа-яёЁa-zA-Z ]{1,60}\"' \"C:\\\\Users\\\\kas\\\\Desktop\\\\android gui\\\\downloads\\\\kas-buhgalteriya-pwa\\\\assets\\\\index-BstERQ35.js\")",
+      "Bash(grep -oE '\"[А-Яа-яЁ][А-Яа-яёЁa-zA-Z0-9 .,!?\\\\-:;\\(\\)\\\\/«»]{1,100}\"' \"C:\\\\Users\\\\kas\\\\Desktop\\\\android gui\\\\downloads\\\\kas-buhgalteriya-pwa\\\\assets\\\\index-BstERQ35.js\")",
+      "Bash(LC_ALL=C grep -oE '\"[А-Яа-яЁ][^\"]{1,80}\"' \"C:\\\\Users\\\\kas\\\\Desktop\\\\android gui\\\\downloads\\\\kas-buhgalteriya-pwa\\\\assets\\\\index-BstERQ35.js\")",
+      "Bash(npm view *)",
+      "Bash(npm search *)",
+      "Bash(npm install *)",
+      "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-21\" ./gradlew assembleDebug)",
+      "Bash(xargs cat)",
+      "Bash(xargs -I{} sh -c 'unzip -l \"{}\" 2>/dev/null | grep -i \"documentfile\\\\|annotation\" | head -5')"
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Bluetooth permissions -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s"
+        xmlns:tools="http://schemas.android.com/tools"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
+    <!-- Вибросигналы фаз теста готовности -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- Каскад движения: системный шагомер (TYPE_STEP_COUNTER) — фоновый
+         источник №2; без разрешения фон деградирует к пакетному
+         акселерометру (запрашивается в рантайме при подключении) -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
+    <!-- Режим тренировки: partial wakelock — аналитика 1 Гц не усыхает -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- Автозапуск мониторинга после перезагрузки телефона (2.14.4):
+         сторож восстанавливает соединение с датчиком без открытия приложения -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Постоянный мониторинг: foreground-сервис типа connectedDevice -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+    <!-- ИИ-коуч: запросы к Gemini / OpenAI-совместимому API по кнопке пользователя -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Location is only needed for BLE scanning on Android 11 and lower;
+         BLUETOOTH_SCAN with neverForLocation covers Android 12+. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="30"/>
+
+    <!-- BLE feature requirement -->
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="true"/>
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.KASPulse">
+
+        <activity
+            android:name=".ui.main.MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity"/>
+
+        <activity
+            android:name=".ui.profile.ProfileActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.settings.SettingsActivity"/>
+
+        <activity
+            android:name=".ui.scan.ScanActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.settings.SettingsActivity"/>
+
+        <activity
+            android:name=".ui.history.HistoryActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.settings.SettingsActivity"/>
+
+        <!-- Окно «Мониторинг»: сводка дня, активности, диаграммы сна и суток -->
+        <activity
+            android:name=".ui.monitor.MonitoringActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity"
+            android:screenOrientation="portrait"/>
+
+        <!-- Постоянный мониторинг пульса: держит BLE-соединение и запись
+             суточных данных при закрытом приложении -->
+        <service
+            android:name=".service.MonitorService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice"/>
+
+        <!-- Автозапуск после перезагрузки (2.14.4): приёмник поднимает сторожа -->
+        <receiver
+            android:name=".service.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+        </receiver>
+
+        <!-- Сторож загрузки: до 30 мин ждёт появления датчика (GATT
+             autoConnect) и передаёт соединение мониторингу -->
+        <service
+            android:name=".service.BootWatchdogService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice"/>
+
+    </application>
+
+</manifest>

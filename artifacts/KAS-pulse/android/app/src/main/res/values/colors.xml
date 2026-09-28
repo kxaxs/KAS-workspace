@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Фон иконки запуска: средний цвет кромки изображения -->
+    <color name="ic_launcher_background">#130E25</color>
+</resources>

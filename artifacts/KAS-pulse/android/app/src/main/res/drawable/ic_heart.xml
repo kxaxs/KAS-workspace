@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Heart icon as vector drawable -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#B71C1C"
+        android:pathData="M12,21.593c-5.63,-5.539 -11,-10.297 -11,-14.402C1,3.205 4.08,1 7.5,1c1.977,0 4.048,0.925 4.5,2.295C12.452,1.925 14.523,1 16.5,1C19.92,1 23,3.205 23,7.191c0,4.105 -5.372,8.863 -11,14.402z"/>
+</vector>

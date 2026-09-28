@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>CLEARED</title></head>
+<body>
+<script>
+  localStorage.removeItem('kas_days');
+  localStorage.removeItem('kas_demoSeeded');
+  document.body.textContent = 'kas_days cleared: ' + (localStorage.getItem('kas_days') === null);
+</script>
+</body>
+</html>

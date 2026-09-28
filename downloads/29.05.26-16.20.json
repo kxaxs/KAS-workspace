@@ -1,0 +1,2385 @@
+{
+  "sales": [
+    {
+      "clientName": "Гость Хилтон",
+      "date": "2026-05-26",
+      "time": "18:30",
+      "category": "Салон услуги",
+      "id": 1779798661641,
+      "items": [
+        {
+          "id": 1778906307540,
+          "name": "Вип 50мин",
+          "price": 3745,
+          "income": 1150,
+          "createdAt": "2026-05-16",
+          "updatedAt": "2026-05-16",
+          "instanceId": 1779185097850.027,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "Настя",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Чепурняк Наташа",
+      "date": "2026-05-26",
+      "time": "17:00",
+      "category": "Салон услуги",
+      "id": 1779785536168,
+      "items": [
+        {
+          "id": 1777706453282,
+          "name": "50мин",
+          "price": 3490,
+          "income": 1150,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1779382321635.5007,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Сёмина Татьяна",
+      "date": "2026-05-28",
+      "time": "07:20",
+      "category": "Домашние",
+      "id": 1779785469486,
+      "items": [],
+      "manualIncome": 2000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Селиванова Юля",
+      "date": "2026-05-27",
+      "time": "23:56",
+      "category": "Домашние",
+      "id": 1779781351626,
+      "items": [],
+      "manualIncome": 5000,
+      "tips": 0,
+      "notes": "+ муж Дима",
+      "isDeferred": false,
+      "payrollType": "",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Лена Ломоносова 11",
+      "date": "2026-05-27",
+      "time": "00:20",
+      "category": "Домашние",
+      "id": 1779781316884,
+      "items": [],
+      "manualIncome": 2000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Валеева Елена",
+      "date": "2026-05-26",
+      "time": "15:30",
+      "category": "Салон услуги",
+      "id": 1779764359936,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1779764353414.5808,
+          "actualPrice": "4131"
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Крючков Александр",
+      "date": "2026-05-26",
+      "time": "14:00",
+      "category": "Салон услуги",
+      "id": 1779764164044,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1779764145275.0913,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Волкова Елена",
+      "date": "2026-05-26",
+      "time": "12:00",
+      "category": "Салон услуги",
+      "id": 1779762740126,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777860892314.099,
+          "actualPrice": "3902"
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Ничипорчук Елена",
+      "date": "2026-05-26",
+      "time": "10:00",
+      "category": "Салон услуги",
+      "id": 1779762719939,
+      "items": [
+        {
+          "id": "manual-1779099296645",
+          "instanceId": 1779099296645.2454,
+          "name": "80мин вк",
+          "price": 3890,
+          "income": 1350,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "",
+      "date": "2026-05-25",
+      "time": "16:31",
+      "category": "Салон зп",
+      "id": 1779701524129,
+      "items": [],
+      "manualIncome": "",
+      "tips": 20650,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Чепурняк Наташа",
+      "date": "2026-05-24",
+      "time": "19:30",
+      "category": "Салон услуги",
+      "id": 1779583996686,
+      "items": [
+        {
+          "id": 1777706453282,
+          "name": "50мин",
+          "price": 3490,
+          "income": 1150,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1779382321635.5007,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Бебрыш Оксана",
+      "date": "2026-05-24",
+      "time": "18:00",
+      "category": "Салон услуги",
+      "id": 1779583974913,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777677464382.7798,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Брылёва Злата",
+      "date": "2026-05-24",
+      "time": "12:00",
+      "category": "Салон услуги",
+      "id": 1779583950791,
+      "items": [
+        {
+          "id": 1777706453282,
+          "name": "50мин",
+          "price": 3490,
+          "income": 1150,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777860812046.5183,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Финагина Наталья",
+      "date": "2026-05-24",
+      "time": "15:00",
+      "category": "Салон услуги",
+      "id": 1779583913980,
+      "items": [
+        {
+          "id": 1777677379373,
+          "name": "LPG 50",
+          "price": 3290,
+          "income": 1100,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-17",
+          "instanceId": 1779614079833.2231,
+          "actualPrice": ""
+        },
+        {
+          "id": 1777677379373,
+          "name": "LPG 50",
+          "price": 3290,
+          "income": 1100,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-17",
+          "instanceId": 1779614081851.8735,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 1500,
+      "notes": "+дочь",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Дёмина Елена",
+      "date": "2026-05-24",
+      "time": "13:00",
+      "category": "Салон услуги",
+      "id": 1779583789702,
+      "items": [
+        {
+          "id": "manual-1779583770493",
+          "instanceId": 1779583770493.9343,
+          "name": "Вип 80мин",
+          "price": 4845,
+          "income": 1450,
+          "actualPrice": ""
+        },
+        {
+          "id": 1777706562910,
+          "name": "Голова",
+          "price": 900,
+          "income": 300,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1779583780381.6367,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "Женя",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Селиванова Юля",
+      "date": "2026-05-25",
+      "time": "19:00",
+      "category": "Домашние",
+      "id": 1779550123254,
+      "items": [],
+      "manualIncome": 5000,
+      "tips": 0,
+      "notes": "+ муж Дима",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Бабич Иван",
+      "date": "2026-05-22",
+      "time": "18:00",
+      "category": "Салон услуги",
+      "id": 1779444604744,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1779444600746.1128,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Селиванова Юля",
+      "date": "2026-05-23",
+      "time": "19:00",
+      "category": "Домашние",
+      "id": 1779404823599,
+      "items": [],
+      "manualIncome": 5000,
+      "tips": 0,
+      "notes": "+ муж Дима",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Чепурняк Наташа",
+      "date": "2026-05-22",
+      "time": "17:00",
+      "category": "Салон услуги",
+      "id": 1779382324786,
+      "items": [
+        {
+          "id": 1777706453282,
+          "name": "50мин",
+          "price": 3490,
+          "income": 1150,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1779382321635.5007,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Гость Хилтон",
+      "date": "2026-05-22",
+      "time": "11:00",
+      "category": "Салон услуги",
+      "id": 1779382241004,
+      "items": [
+        {
+          "id": 1777706453282,
+          "name": "50мин",
+          "price": 3490,
+          "income": 1150,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1779382231648.656,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "Денис",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Анохина Ольга",
+      "date": "2026-05-21",
+      "time": "17:00",
+      "category": "Домашние",
+      "id": 1779318202615,
+      "items": [],
+      "manualIncome": 3000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Мачикина Катя",
+      "date": "2026-05-21",
+      "time": "09:30",
+      "category": "Домашние",
+      "id": 1779318046319,
+      "items": [],
+      "manualIncome": 4500,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Сёмина Татьяна",
+      "date": "2026-05-21",
+      "time": "08:00",
+      "category": "Домашние",
+      "id": 1779318026519,
+      "items": [],
+      "manualIncome": 2000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Богачёва Нина",
+      "date": "2026-05-20",
+      "time": "20:00",
+      "category": "Салон услуги",
+      "id": 1779280698365,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1779280695954.0146,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Крючков Александр",
+      "date": "2026-05-22",
+      "time": "13:00",
+      "category": "Салон услуги",
+      "id": 1779185217471,
+      "items": [
+        {
+          "id": 1777677279191,
+          "name": "Дары тайги 1п",
+          "price": 13990,
+          "income": 3200,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1778778176294.4692,
+          "actualPrice": "11990"
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Захаровы Наташа и Александр",
+      "date": "2026-05-20",
+      "time": "18:00",
+      "category": "Салон услуги",
+      "id": 1779185106640,
+      "items": [
+        {
+          "id": 1778906307540,
+          "name": "Вип 50мин",
+          "price": 3745,
+          "income": 1150,
+          "createdAt": "2026-05-16",
+          "updatedAt": "2026-05-16",
+          "instanceId": 1779185097850.027,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Дарчидзе Фридон",
+      "date": "2026-05-20",
+      "time": "17:00",
+      "category": "Салон услуги",
+      "id": 1779184406813,
+      "items": [
+        {
+          "id": 1777706453282,
+          "name": "50мин",
+          "price": 3490,
+          "income": 1150,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1779271351258.1458,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Валеева Елена",
+      "date": "2026-05-20",
+      "time": "15:00",
+      "category": "Салон услуги",
+      "id": 1779184343217,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777860892314.099,
+          "actualPrice": "4131"
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Ситнер Настя",
+      "date": "2026-05-20",
+      "time": "13:00",
+      "category": "Салон услуги",
+      "id": 1779184204524,
+      "items": [
+        {
+          "id": 1777706453282,
+          "name": "50мин",
+          "price": 3490,
+          "income": 1150,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1779184198811.4194,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Савин Виталий",
+      "date": "2026-05-20",
+      "time": "11:30",
+      "category": "Салон услуги",
+      "id": 1779184143270,
+      "items": [
+        {
+          "id": 1779099296646,
+          "name": "80мин вк",
+          "price": 3890,
+          "income": 1350,
+          "createdAt": "2026-05-18",
+          "updatedAt": "2026-05-18",
+          "instanceId": 1779184126620.1873,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 500,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Лена Ломоносова 11",
+      "date": "2026-05-19",
+      "time": "07:30",
+      "category": "Домашние",
+      "id": 1779117241285,
+      "items": [],
+      "manualIncome": 2000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Стрелкова Ира",
+      "date": "2026-05-18",
+      "time": "19:00",
+      "category": "Салон услуги",
+      "id": 1779116871347,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777860892314.099,
+          "actualPrice": "3902"
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Сузик Даниил",
+      "date": "2026-05-18",
+      "time": "17:40",
+      "category": "Калым",
+      "id": 1779105174278,
+      "items": [],
+      "manualIncome": 1000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Ничипорчук Елена",
+      "date": "2026-05-18",
+      "time": "13:30",
+      "category": "Салон услуги",
+      "id": 1779099302472,
+      "items": [
+        {
+          "id": "manual-1779099296645",
+          "instanceId": 1779099296645.2454,
+          "name": "80мин вк",
+          "price": 3890,
+          "income": 1350,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Алёхина Дина",
+      "date": "2026-05-18",
+      "time": "10:40",
+      "category": "Калым",
+      "id": 1779078408972,
+      "items": [],
+      "manualIncome": 1000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Валеева Елена",
+      "date": "2026-05-18",
+      "time": "15:30",
+      "category": "Салон услуги",
+      "id": 1779064454153,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777860892314.099,
+          "actualPrice": "4131"
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Волкова Елена",
+      "date": "2026-05-18",
+      "time": "12:00",
+      "category": "Салон услуги",
+      "id": 1779064402822,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777860892314.099,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Брылёва Злата",
+      "date": "2026-05-18",
+      "time": "09:30",
+      "category": "Салон услуги",
+      "id": 1779064377386,
+      "items": [
+        {
+          "id": 1777706453282,
+          "name": "50мин",
+          "price": 3490,
+          "income": 1150,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777860812046.5183,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Саргсян Эдуард",
+      "date": "2026-05-17",
+      "time": "12:00",
+      "category": "Домашние",
+      "id": 1778993332203,
+      "items": [],
+      "manualIncome": 5000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Гопаленко Александр",
+      "date": "2026-05-16",
+      "time": "16:00",
+      "category": "Салон услуги",
+      "id": 1778906313066,
+      "items": [
+        {
+          "id": "manual-1778906307540",
+          "instanceId": 1778906307540.0876,
+          "name": "Вип 50мин",
+          "price": 3745,
+          "income": 1150,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Финагина Наталья",
+      "date": "2026-05-16",
+      "time": "19:00",
+      "category": "Салон услуги",
+      "id": 1778903245528,
+      "items": [
+        {
+          "id": "manual-1778933957585",
+          "instanceId": 1778933957585.0645,
+          "name": "LPG 35мин",
+          "price": 2900,
+          "income": 1000,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 1000,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Ольбикова Татьяна",
+      "date": "2026-05-16",
+      "time": "15:00",
+      "category": "Салон услуги",
+      "id": 1778903204426,
+      "items": [
+        {
+          "id": "manual-1778903191948",
+          "instanceId": 1778903191948.0356,
+          "name": "Лимфодренажный 50мин",
+          "price": 3490,
+          "income": 1150,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Савина Анастасия",
+      "date": "2026-05-16",
+      "time": "13:30",
+      "category": "Салон услуги",
+      "id": 1778860450262,
+      "items": [
+        {
+          "id": "manual-1778860439747",
+          "instanceId": 1778860439747.771,
+          "name": "Лепка 50мин",
+          "price": 3990,
+          "income": 1300,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Маркова Катя",
+      "date": "2026-05-16",
+      "time": "09:00",
+      "category": "Салон услуги",
+      "id": 1778860171116,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1778351317277.3623,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Прокопенко Сергей",
+      "date": "2026-05-14",
+      "time": "16:00",
+      "category": "Салон услуги",
+      "id": 1778778214542,
+      "items": [
+        {
+          "id": 1777677279191,
+          "name": "Дары тайги 1п",
+          "price": 13990,
+          "income": 3200,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1778778176294.4692,
+          "actualPrice": ""
+        },
+        {
+          "id": "manual-1778778209124",
+          "instanceId": 1778778209124.4902,
+          "name": "30мин дополнительный",
+          "price": 1590,
+          "income": 600,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Мачикина Катя",
+      "date": "2026-05-13",
+      "time": "11:30",
+      "category": "Домашние",
+      "id": 1778639234832,
+      "items": [],
+      "manualIncome": 4500,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Сёмина Татьяна",
+      "date": "2026-05-13",
+      "time": "10:00",
+      "category": "Домашние",
+      "id": 1778639208876,
+      "items": [],
+      "manualIncome": 2000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Лена Ломоносова 11",
+      "date": "2026-05-13",
+      "time": "08:30",
+      "category": "Домашние",
+      "id": 1778636232829,
+      "items": [],
+      "manualIncome": 2000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Глушнёв Александр",
+      "date": "2026-05-12",
+      "time": "18:00",
+      "category": "Салон услуги",
+      "id": 1778569033705,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1778569031538.4705,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Грачёв Слава",
+      "date": "2026-05-12",
+      "time": "17:00",
+      "category": "Салон услуги",
+      "id": 1778568978167,
+      "items": [
+        {
+          "id": 1777706453282,
+          "name": "50мин",
+          "price": 3490,
+          "income": 1150,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1778568973126.5278,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Юшина Юля",
+      "date": "2026-05-12",
+      "time": "09:00",
+      "category": "Салон услуги",
+      "id": 1778568941760,
+      "items": [
+        {
+          "id": "manual-1777677011521",
+          "instanceId": 1777677011521.3005,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "actualPrice": "4131"
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "абонемент",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Анохина Ольга",
+      "date": "2026-05-11",
+      "time": "17:30",
+      "category": "Домашние",
+      "id": 1778492572272,
+      "items": [],
+      "manualIncome": 3000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Сузик Даниил",
+      "date": "2026-05-10",
+      "time": "15:15",
+      "category": "Калым",
+      "id": 1778412532849,
+      "items": [],
+      "manualIncome": 500,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Мачикина Катя",
+      "date": "2026-05-10",
+      "time": "19:30",
+      "category": "Салон услуги",
+      "id": 1778351518068,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1778056973070.5217,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Бебрыш Оксана",
+      "date": "2026-05-10",
+      "time": "18:00",
+      "category": "Салон услуги",
+      "id": 1778351488081,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777677464382.7798,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Финагина Наталья",
+      "date": "2026-05-10",
+      "time": "16:00",
+      "category": "Салон услуги",
+      "id": 1778351432150,
+      "items": [
+        {
+          "id": 1777677379373,
+          "name": "LPG 50",
+          "price": 3290,
+          "income": 1100,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1778407356497.0466,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 1000,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Маркова Катя",
+      "date": "2026-05-10",
+      "time": "09:00",
+      "category": "Салон услуги",
+      "id": 1778351321829,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1778351317277.3623,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Комаренко Настя",
+      "date": "2026-05-08",
+      "time": "10:30",
+      "category": "Калым",
+      "id": 1778239372106,
+      "items": [],
+      "manualIncome": 1500,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips",
+      "isCompleted": true
+    },
+    {
+      "clientName": "Гость Хилтон",
+      "date": "2026-05-08",
+      "time": "18:00",
+      "category": "Салон услуги",
+      "id": 1778234529539,
+      "items": [
+        {
+          "id": 1777706562910,
+          "name": "Голова",
+          "price": 900,
+          "income": 300,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1778234512018.494,
+          "actualPrice": "0"
+        },
+        {
+          "id": "manual-1778243155788",
+          "instanceId": 1778243155788.0793,
+          "name": "Интенсивный 50мин",
+          "price": 3990,
+          "income": 1300,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "Александр",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Сонина Алёна",
+      "date": "2026-05-08",
+      "time": "17:00",
+      "category": "Салон услуги",
+      "id": 1778196169915,
+      "items": [
+        {
+          "id": "manual-1778239946721",
+          "instanceId": 1778239946721.9136,
+          "name": "Сфера 45мин",
+          "price": 3290,
+          "income": 1000,
+          "actualPrice": "2690"
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "Абонемент",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Григорьева Лена",
+      "date": "2026-05-08",
+      "time": "16:00",
+      "category": "Калым",
+      "id": 1778196094869,
+      "items": [],
+      "manualIncome": 1500,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Юшина Юля",
+      "date": "2026-05-08",
+      "time": "09:00",
+      "category": "Салон услуги",
+      "id": 1778195672108,
+      "items": [
+        {
+          "id": "manual-1777677011521",
+          "instanceId": 1777677011521.3005,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "actualPrice": "4131"
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "абонемент",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Волкова Елена",
+      "date": "2026-05-08",
+      "time": "12:00",
+      "category": "Салон услуги",
+      "id": 1778195615629,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777860892314.099,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Худицкая Мария",
+      "date": "2026-05-06",
+      "time": "18:00",
+      "category": "Салон услуги",
+      "id": 1778057562087,
+      "items": [
+        {
+          "id": "manual-1778057558012",
+          "instanceId": 1778057558012.9465,
+          "name": "Сфера",
+          "price": 3290,
+          "income": 1000,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Пономаренко Юля",
+      "date": "2026-05-06",
+      "time": "17:00",
+      "category": "Салон услуги",
+      "id": 1778057423254,
+      "items": [
+        {
+          "id": "manual-1777903545481",
+          "instanceId": 1777903545481.183,
+          "name": "Антицеллюлитный вк",
+          "price": 2890,
+          "income": 1000,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Куликова Ксения",
+      "date": "2026-05-06",
+      "time": "13:00",
+      "category": "Салон услуги",
+      "id": 1778057377520,
+      "items": [
+        {
+          "id": "manual-1778057360955",
+          "instanceId": 1778057360955.9924,
+          "name": "Лепка 80",
+          "price": 4990,
+          "income": 1600,
+          "actualPrice": "3990"
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "Москвичка. (боулинг)",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Вичулис Лена",
+      "date": "2026-05-06",
+      "time": "11:30",
+      "category": "Салон услуги",
+      "id": 1778057022632,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1778057019945.1528,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Мачикина Катя",
+      "date": "2026-05-06",
+      "time": "10:00",
+      "category": "Салон услуги",
+      "id": 1778056983539,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1778056973070.5217,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Саргсян Эдуард",
+      "date": "2026-05-05",
+      "time": "14:30",
+      "category": "Домашние",
+      "id": 1777975325220,
+      "items": [],
+      "manualIncome": 5000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Сёмина Татьяна",
+      "date": "2026-05-05",
+      "time": "10:00",
+      "category": "Домашние",
+      "id": 1777934171888,
+      "items": [],
+      "manualIncome": 2000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Лена Ломоносова 11",
+      "date": "2026-05-05",
+      "time": "08:30",
+      "category": "Домашние",
+      "id": 1777934145002,
+      "items": [],
+      "manualIncome": 2000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Евдокимова Даша",
+      "date": "2026-05-04",
+      "time": "20:00",
+      "category": "Салон услуги",
+      "id": 1777903712303,
+      "items": [
+        {
+          "id": 1777677379373,
+          "name": "LPG 50",
+          "price": 3290,
+          "income": 1100,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777903705009.8647,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Ополева Настя",
+      "date": "2026-05-04",
+      "time": "18:00",
+      "category": "Салон услуги",
+      "id": 1777903666495,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777903652924.322,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Егоров В.В",
+      "date": "2026-05-04",
+      "time": "15:30",
+      "category": "Салон услуги",
+      "id": 1777903627652,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777903613951.246,
+          "actualPrice": "0"
+        }
+      ],
+      "manualIncome": "",
+      "tips": 500,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Пономаренко Юля",
+      "date": "2026-05-04",
+      "time": "14:00",
+      "category": "Салон услуги",
+      "id": 1777903549372,
+      "items": [
+        {
+          "id": "manual-1777903545481",
+          "instanceId": 1777903545481.183,
+          "name": "Антицеллюлитный вк",
+          "price": 2890,
+          "income": 1000,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Симонян Рафик",
+      "date": "2026-05-04",
+      "time": "13:00",
+      "category": "Салон услуги",
+      "id": 1777903497969,
+      "items": [
+        {
+          "id": "manual-1777903493407",
+          "instanceId": 1777903493407.1147,
+          "name": "50мин вк",
+          "price": 2890,
+          "income": 1000,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Волкова Елена",
+      "date": "2026-05-04",
+      "time": "11:30",
+      "category": "Салон услуги",
+      "id": 1777860894707,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777860892314.099,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Мачикина Катя",
+      "date": "2026-05-04",
+      "time": "10:00",
+      "category": "Салон услуги",
+      "id": 1777860853442,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777860849851.4856,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Брылёва Злата",
+      "date": "2026-05-04",
+      "time": "09:00",
+      "category": "Салон услуги",
+      "id": 1777860818122,
+      "items": [
+        {
+          "id": 1777706453282,
+          "name": "50мин",
+          "price": 3490,
+          "income": 1150,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777860812046.5183,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Анохина Ольга",
+      "date": "2026-05-03",
+      "time": "18:00",
+      "category": "Домашние",
+      "id": 1777811637887,
+      "items": [],
+      "manualIncome": 3000,
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Гость Хилтон",
+      "date": "2026-05-02",
+      "time": "20:00",
+      "category": "Салон услуги",
+      "id": 1777706609635,
+      "items": [
+        {
+          "id": "manual-1777706453282",
+          "instanceId": 1777706453282.27,
+          "name": "50мин",
+          "price": 3490,
+          "income": 1150,
+          "actualPrice": ""
+        },
+        {
+          "id": "manual-1777706562910",
+          "instanceId": 1777706562910.5928,
+          "name": "Голова",
+          "price": 900,
+          "income": 300,
+          "actualPrice": "0"
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "Вероника.",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Ополева Настя",
+      "date": "2026-05-02",
+      "time": "18:30",
+      "category": "Салон услуги",
+      "id": 1777677555828,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777677539250.566,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "Отец Александр",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Бебрыш Оксана",
+      "date": "2026-05-02",
+      "time": "17:00",
+      "category": "Салон услуги",
+      "id": 1777677466992,
+      "items": [
+        {
+          "id": 1777677011521,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "createdAt": "2026-05-02",
+          "updatedAt": "2026-05-02",
+          "instanceId": 1777677464382.7798,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Ополева Настя",
+      "date": "2026-05-01",
+      "time": "16:00",
+      "category": "Салон услуги",
+      "id": 1777677428290,
+      "items": [
+        {
+          "id": "manual-1777786014009",
+          "instanceId": 1777786014009.2026,
+          "name": "Антицеллюлитный",
+          "price": 3490,
+          "income": 1150,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Смелова Софья",
+      "date": "2026-05-02",
+      "time": "13:00",
+      "category": "Салон услуги",
+      "id": 1777677382512,
+      "items": [
+        {
+          "id": "manual-1777677379373",
+          "instanceId": 1777677379373.3188,
+          "name": "LPG 50",
+          "price": 3290,
+          "income": 1100,
+          "actualPrice": ""
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    },
+    {
+      "clientName": "Юшина Юля",
+      "date": "2026-05-02",
+      "time": "09:00",
+      "category": "Салон услуги",
+      "id": 1777677019941,
+      "items": [
+        {
+          "id": "manual-1777677011521",
+          "instanceId": 1777677011521.3005,
+          "name": "80мин",
+          "price": 4590,
+          "income": 1450,
+          "actualPrice": "4131"
+        }
+      ],
+      "manualIncome": "",
+      "tips": 0,
+      "notes": "абонемент",
+      "isDeferred": false,
+      "payrollType": "advance",
+      "salonExtraType": "tips"
+    }
+  ],
+  "procedures": [
+    {
+      "id": 1777677011521,
+      "name": "80мин",
+      "price": 4590,
+      "income": 1450,
+      "createdAt": "2026-05-02",
+      "updatedAt": "2026-05-02"
+    },
+    {
+      "id": 1777677279191,
+      "name": "Дары тайги 1п",
+      "price": 13990,
+      "income": 3200,
+      "createdAt": "2026-05-02",
+      "updatedAt": "2026-05-02"
+    },
+    {
+      "id": 1777677379373,
+      "name": "LPG 50",
+      "price": 3290,
+      "income": 1100,
+      "createdAt": "2026-05-02",
+      "updatedAt": "2026-05-17"
+    },
+    {
+      "id": 1777706453282,
+      "name": "50мин",
+      "price": 3490,
+      "income": 1150,
+      "createdAt": "2026-05-02",
+      "updatedAt": "2026-05-02"
+    },
+    {
+      "id": 1777706562910,
+      "name": "Голова",
+      "price": 900,
+      "income": 300,
+      "createdAt": "2026-05-02",
+      "updatedAt": "2026-05-02"
+    },
+    {
+      "id": 1777786014010,
+      "name": "Антицеллюлитный",
+      "price": 3490,
+      "income": 1150,
+      "createdAt": "2026-05-03",
+      "updatedAt": "2026-05-03"
+    },
+    {
+      "id": 1777903493407,
+      "name": "50мин вк",
+      "price": 2890,
+      "income": 1000,
+      "createdAt": "2026-05-04",
+      "updatedAt": "2026-05-04"
+    },
+    {
+      "id": 1777903545481,
+      "name": "Антицеллюлитный вк",
+      "price": 2890,
+      "income": 1000,
+      "createdAt": "2026-05-04",
+      "updatedAt": "2026-05-04"
+    },
+    {
+      "id": 1778057360955,
+      "name": "Лепка 80",
+      "price": 4990,
+      "income": 1600,
+      "createdAt": "2026-05-06",
+      "updatedAt": "2026-05-06"
+    },
+    {
+      "id": 1778057558012,
+      "name": "Сфера",
+      "price": 3290,
+      "income": 1000,
+      "createdAt": "2026-05-06",
+      "updatedAt": "2026-05-06"
+    },
+    {
+      "id": 1778239946721,
+      "name": "Сфера 45мин",
+      "price": 3290,
+      "income": 1000,
+      "createdAt": "2026-05-08",
+      "updatedAt": "2026-05-08"
+    },
+    {
+      "id": 1778243155789,
+      "name": "Интенсивный 50мин",
+      "price": 3990,
+      "income": 1300,
+      "createdAt": "2026-05-08",
+      "updatedAt": "2026-05-08"
+    },
+    {
+      "id": 1778778209125,
+      "name": "30мин дополнительный",
+      "price": 1590,
+      "income": 600,
+      "createdAt": "2026-05-15",
+      "updatedAt": "2026-05-15"
+    },
+    {
+      "id": 1778813005778,
+      "name": "110мин",
+      "price": 6990,
+      "income": 2100,
+      "createdAt": "2026-05-15",
+      "updatedAt": "2026-05-15"
+    },
+    {
+      "id": 1778860439747,
+      "name": "Лепка 50мин",
+      "price": 3990,
+      "income": 1300,
+      "createdAt": "2026-05-15",
+      "updatedAt": "2026-05-15"
+    },
+    {
+      "id": 1778903191949,
+      "name": "Лимфодренажный 50мин",
+      "price": 3490,
+      "income": 1150,
+      "createdAt": "2026-05-16",
+      "updatedAt": "2026-05-16"
+    },
+    {
+      "id": 1778906307540,
+      "name": "Вип 50мин",
+      "price": 3745,
+      "income": 1150,
+      "createdAt": "2026-05-16",
+      "updatedAt": "2026-05-16"
+    },
+    {
+      "id": 1778933957585,
+      "name": "LPG 35",
+      "price": 2900,
+      "income": 1000,
+      "createdAt": "2026-05-16",
+      "updatedAt": "2026-05-16"
+    },
+    {
+      "id": 1779099296646,
+      "name": "80мин вк",
+      "price": 3890,
+      "income": 1350,
+      "createdAt": "2026-05-18",
+      "updatedAt": "2026-05-18"
+    },
+    {
+      "id": 1779583770494,
+      "name": "Вип 80мин",
+      "price": 4845,
+      "income": 1450,
+      "createdAt": "2026-05-24",
+      "updatedAt": "2026-05-24"
+    }
+  ],
+  "clients": [
+    {
+      "id": 1777677019941,
+      "name": "Юшина Юля",
+      "registeredAt": "2026-05-02",
+      "notes": ""
+    },
+    {
+      "id": 1777677285060,
+      "name": "Прокопенко Сергей",
+      "registeredAt": "2026-05-02",
+      "notes": ""
+    },
+    {
+      "id": 1777677382512,
+      "name": "Смелова Софья",
+      "registeredAt": "2026-05-02",
+      "notes": ""
+    },
+    {
+      "id": 1777677428291,
+      "name": "Ополева Настя",
+      "registeredAt": "2026-05-02",
+      "notes": ""
+    },
+    {
+      "id": 1777677466992,
+      "name": "Бебрыш Оксана",
+      "registeredAt": "2026-05-02",
+      "notes": ""
+    },
+    {
+      "id": 1777677501400,
+      "name": "Стрелкова Ира",
+      "registeredAt": "2026-05-02",
+      "notes": ""
+    },
+    {
+      "id": 1777706609636,
+      "name": "Гость Хилтон",
+      "registeredAt": "2026-05-02",
+      "notes": ""
+    },
+    {
+      "id": 1777811637888,
+      "name": "Анохина Ольга",
+      "registeredAt": "2026-05-03",
+      "notes": ""
+    },
+    {
+      "id": 1777860818122,
+      "name": "Брылёва Злата",
+      "registeredAt": "2026-05-04",
+      "notes": ""
+    },
+    {
+      "id": 1777860853442,
+      "name": "Мачикина Катя",
+      "registeredAt": "2026-05-04",
+      "notes": ""
+    },
+    {
+      "id": 1777860894708,
+      "name": "Волкова Елена",
+      "registeredAt": "2026-05-04",
+      "notes": ""
+    },
+    {
+      "id": 1777903497969,
+      "name": "Симонян Рафик",
+      "registeredAt": "2026-05-04",
+      "notes": ""
+    },
+    {
+      "id": 1777903549373,
+      "name": "Пономаренко Юля",
+      "registeredAt": "2026-05-04",
+      "notes": ""
+    },
+    {
+      "id": 1777903627652,
+      "name": "Егоров В.В",
+      "registeredAt": "2026-05-04",
+      "notes": ""
+    },
+    {
+      "id": 1777903712303,
+      "name": "Евдокимова Даша",
+      "registeredAt": "2026-05-04",
+      "notes": ""
+    },
+    {
+      "id": 1777934145002,
+      "name": "Лена Ломоносова 11",
+      "registeredAt": "2026-05-05",
+      "notes": ""
+    },
+    {
+      "id": 1777934171888,
+      "name": "Сёмина Татьяна",
+      "registeredAt": "2026-05-05",
+      "notes": ""
+    },
+    {
+      "id": 1777975325221,
+      "name": "Саргсян Эдуард",
+      "registeredAt": "2026-05-05",
+      "notes": ""
+    },
+    {
+      "id": 1778057022632,
+      "name": "Вичулис Лена",
+      "registeredAt": "2026-05-06",
+      "notes": ""
+    },
+    {
+      "id": 1778057377521,
+      "name": "Куликова Ксения",
+      "registeredAt": "2026-05-06",
+      "notes": "москвичка"
+    },
+    {
+      "id": 1778057483429,
+      "name": "Грачёв Слава",
+      "registeredAt": "2026-05-06",
+      "notes": ""
+    },
+    {
+      "id": 1778057562087,
+      "name": "Худицкая Мария",
+      "registeredAt": "2026-05-06",
+      "notes": ""
+    },
+    {
+      "id": 1778195752814,
+      "name": "Комаренко Ольга",
+      "registeredAt": "2026-05-08",
+      "notes": ""
+    },
+    {
+      "id": 1778196094870,
+      "name": "Григорьева Лена",
+      "registeredAt": "2026-05-08",
+      "notes": ""
+    },
+    {
+      "id": 1778196169915,
+      "name": "Сонина Алёна",
+      "registeredAt": "2026-05-08",
+      "notes": ""
+    },
+    {
+      "id": 1778239372106,
+      "name": "Комаренко Настя",
+      "registeredAt": "2026-05-08",
+      "notes": ""
+    },
+    {
+      "id": 1778351321829,
+      "name": "Маркова Катя",
+      "registeredAt": "2026-05-10",
+      "notes": ""
+    },
+    {
+      "id": 1778351432150,
+      "name": "Финагина Наталья",
+      "registeredAt": "2026-05-10",
+      "notes": "Дочь Кристина"
+    },
+    {
+      "id": 1778412532850,
+      "name": "Сузик Даниил",
+      "registeredAt": "2026-05-10",
+      "notes": ""
+    },
+    {
+      "id": 1778569033706,
+      "name": "Глушнёв Александр",
+      "registeredAt": "2026-05-12",
+      "notes": ""
+    },
+    {
+      "id": 1778791418515,
+      "name": "Орлова Аня",
+      "registeredAt": "2026-05-15",
+      "notes": ""
+    },
+    {
+      "id": 1778860450262,
+      "name": "Савина Анастасия",
+      "registeredAt": "2026-05-15",
+      "notes": "+7 908 203 4002"
+    },
+    {
+      "id": 1778903204428,
+      "name": "Ольбикова Татьяна",
+      "registeredAt": "2026-05-16",
+      "notes": ""
+    },
+    {
+      "id": 1778906313066,
+      "name": "Гопаленко Александр",
+      "registeredAt": "2026-05-16",
+      "notes": ""
+    },
+    {
+      "id": 1779064454154,
+      "name": "Валеева Елена",
+      "registeredAt": "2026-05-18",
+      "notes": ""
+    },
+    {
+      "id": 1779078408973,
+      "name": "Алёхина Дина",
+      "registeredAt": "2026-05-18",
+      "notes": ""
+    },
+    {
+      "id": 1779099302472,
+      "name": "Ничипорчук Елена",
+      "registeredAt": "2026-05-18",
+      "notes": ""
+    },
+    {
+      "id": 1779184143271,
+      "name": "Савин Виталий",
+      "registeredAt": "2026-05-20",
+      "notes": ""
+    },
+    {
+      "id": 1779184204524,
+      "name": "Ситнер Настя",
+      "registeredAt": "2026-05-20",
+      "notes": ""
+    },
+    {
+      "id": 1779184406814,
+      "name": "Дарчидзе Фридон",
+      "registeredAt": "2026-05-20",
+      "notes": ""
+    },
+    {
+      "id": 1779185106640,
+      "name": "Захаровы Наташа и Александр",
+      "registeredAt": "2026-05-20",
+      "notes": ""
+    },
+    {
+      "id": 1779280698366,
+      "name": "Богачёва Нина",
+      "registeredAt": "2026-05-20",
+      "notes": "Клиентка с лебедева"
+    },
+    {
+      "id": 1779382324787,
+      "name": "Чепурняк Наташа",
+      "registeredAt": "2026-05-22",
+      "notes": ""
+    },
+    {
+      "id": 1779404823601,
+      "name": "Селиванова Юля",
+      "registeredAt": "2026-05-23",
+      "notes": "Живописная 1/5 кв 15"
+    },
+    {
+      "id": 1779428606918,
+      "name": "Крючков Александр",
+      "registeredAt": "2026-05-22",
+      "notes": ""
+    },
+    {
+      "id": 1779444604745,
+      "name": "Бабич Иван",
+      "registeredAt": "2026-05-22",
+      "notes": ""
+    },
+    {
+      "id": 1779583789704,
+      "name": "Дёмина Елена",
+      "registeredAt": "2026-05-24",
+      "notes": ""
+    }
+  ]
+}

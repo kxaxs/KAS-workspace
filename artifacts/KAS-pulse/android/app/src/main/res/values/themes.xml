@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base application theme: dark purple/black -->
+    <style name="Theme.KASPulse" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#E040FB</item>
+        <item name="colorPrimaryVariant">#AA00FF</item>
+        <item name="colorSecondary">#1DE9B6</item>
+        <item name="colorSecondaryVariant">#00BFA5</item>
+        <item name="colorOnPrimary">#000000</item>
+        <item name="colorOnSecondary">#000000</item>
+        <item name="android:windowBackground">#0D0D1A</item>
+        <item name="android:statusBarColor">#1A1A2E</item>
+        <item name="android:navigationBarColor">#0D0D1A</item>
+        <item name="colorSurface">#1A1A2E</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="android:colorBackground">#0D0D1A</item>
+        <item name="colorOnBackground">#FFFFFF</item>
+        <item name="editTextColor">#FFFFFF</item>
+        <item name="android:textColorHint">#78909C</item>
+    </style>
+
+</resources>

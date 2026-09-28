@@ -2,6 +2,7 @@ packages:
   - artifacts/*
   - lib/*
   - lib/integrations/*
+  - temp_extract_2/*
 
 catalog:
   '@tailwindcss/vite': ^4.1.14
