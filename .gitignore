@@ -64,7 +64,3 @@ local.properties
 artifacts/KAS-aktive/
 artifacts/KAS-buh/
 artifacts/KAS-pulse/
-
-# KAS-pulse — отдельный репозиторий (artifacts/KAS-pulse/.git): в корне
-# не отслеживается, чтобы add -A коммиты других проектов его не захватывали
-artifacts/KAS-pulse/
