@@ -19,10 +19,27 @@ public class KasNotificationPlugin extends Plugin {
         android.content.SharedPreferences prefs = getContext().getSharedPreferences("kas_prefs", android.content.Context.MODE_PRIVATE);
         long ts = prefs.getLong("last_alarm_fired", 0);
         String body = prefs.getString("last_alarm_body", "");
+        int id = prefs.getInt("last_alarm_id", 0);
+        String saleId = prefs.getString("last_alarm_sale_id", "");
         JSObject result = new JSObject();
         result.put("ts", ts);
         result.put("body", body);
+        result.put("id", id);
+        result.put("saleId", saleId);
         call.resolve(result);
+    }
+
+    @PluginMethod
+    public void clear(PluginCall call) {
+        try {
+            int id = call.getInt("id", 0);
+            android.app.NotificationManager nm =
+                (android.app.NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(id);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Clear failed: " + e.getMessage());
+        }
     }
 
     @PluginMethod
@@ -31,6 +48,7 @@ public class KasNotificationPlugin extends Plugin {
             int id = call.getInt("id", 0);
             String title = call.getString("title", "⏰ Напоминание");
             String body = call.getString("body", "");
+            String saleId = call.getString("saleId", "");
             long fireAt = call.getLong("fireAt", 0L);
 
             if (fireAt <= 0 || fireAt <= System.currentTimeMillis()) {
@@ -43,6 +61,7 @@ public class KasNotificationPlugin extends Plugin {
             intent.putExtra("id", id);
             intent.putExtra("title", title);
             intent.putExtra("body", body);
+            intent.putExtra("saleId", saleId);
 
             PendingIntent pi = PendingIntent.getBroadcast(
                 ctx, id, intent,
@@ -87,6 +106,10 @@ public class KasNotificationPlugin extends Plugin {
             );
             AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
             if (am != null) am.cancel(pi);
+            // Also dismiss a visible notification with this id, if any
+            android.app.NotificationManager nm =
+                (android.app.NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(id);
             call.resolve();
         } catch (Exception e) {
             call.reject("Cancel failed: " + e.getMessage());

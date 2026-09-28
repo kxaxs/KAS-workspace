@@ -16,13 +16,19 @@ public class KasAlarmReceiver extends BroadcastReceiver {
         int id = intent.getIntExtra("id", 0);
         String title = intent.getStringExtra("title");
         String body = intent.getStringExtra("body");
+        String saleId = intent.getStringExtra("saleId");
 
         if (title == null) title = "⏰ Напоминание";
         if (body == null) body = "Напоминание о чеке";
 
         // Log that receiver fired
         android.content.SharedPreferences prefs = context.getSharedPreferences("kas_prefs", Context.MODE_PRIVATE);
-        prefs.edit().putLong("last_alarm_fired", System.currentTimeMillis()).putString("last_alarm_body", body).apply();
+        prefs.edit()
+            .putLong("last_alarm_fired", System.currentTimeMillis())
+            .putString("last_alarm_body", body)
+            .putInt("last_alarm_id", id)
+            .putString("last_alarm_sale_id", saleId == null ? "" : saleId)
+            .apply();
 
         // Intent to open app when notification tapped
         Intent openIntent = new Intent(context, MainActivity.class);
@@ -42,6 +48,7 @@ public class KasAlarmReceiver extends BroadcastReceiver {
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .setDefaults(Notification.DEFAULT_ALL)
+            .setTimeoutAfter(60000)
             .setFullScreenIntent(pendingIntent, true);
 
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);

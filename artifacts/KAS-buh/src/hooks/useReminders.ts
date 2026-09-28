@@ -98,6 +98,7 @@ export function useReminders({
           title: "⏰ Напоминание",
           body: "Через " + notifMinutes + " мин: " + _name,
           fireAt: _fireAt,
+          saleId: String(sale.id),
         }).catch(() => {});
         newScheduledIds.push(_id);
       } else {
@@ -138,6 +139,12 @@ export function useReminders({
           const _ago = Math.round((Date.now() - r.ts) / 1000);
           if (_ago < 5 && prevFiredSaleId !== r.saleId) {
             setPrevFiredSaleId(r.saleId);
+            // App is open — dismiss the visible notification
+            if (r.id && typeof _KN.clear === "function") {
+              try {
+                _KN.clear({ id: r.id }).catch(() => {});
+              } catch {}
+            }
             const sale = sales.find((s) => String(s.id) === String(r.saleId));
             if (sale && sale.id !== undefined) {
               onOpenSale(sale.id);
