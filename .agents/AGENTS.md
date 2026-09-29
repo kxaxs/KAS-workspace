@@ -40,7 +40,9 @@ Naming convention: `<project-name>-debug.apk` or `<project-name>-release.apk`
 
 ## Сборка PWA для хостинга (Netlify)
 
-Сайт KAS-aktive: https://adorable-bavarois-d05117.netlify.app/
+Сайт KAS-aktive: https://regal-fenglisu-8fcd99.netlify.app/
+(старый https://adorable-bavarois-d05117.netlify.app/ — сломанный деплой
+v1.0.10 от 28.09.2026, НЕ использовать)
 
 Правильный порядок (ВСЕГДА, без исключений):
 
