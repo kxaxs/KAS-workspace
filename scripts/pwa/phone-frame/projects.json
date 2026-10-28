@@ -1,0 +1,34 @@
+{
+  "_comment": "Единственный источник правды: порты и каталоги веб-превью Android-проектов воркспейса. Новый проект = новая запись здесь + строка в .agents/AGENTS.md.",
+  "framePort": 4180,
+  "projects": {
+    "KAS-buh": {
+      "port": 4173,
+      "title": "KAS Бухгалтерия",
+      "dir": "artifacts/KAS-buh",
+      "build": "build",
+      "version": "2.0.43"
+    },
+    "KAS-aktive": {
+      "port": 4174,
+      "title": "KAS-active",
+      "dir": "artifacts/KAS-aktive",
+      "build": "build",
+      "version": "1.0.32"
+    },
+    "KAS-pulse": {
+      "port": 4175,
+      "title": "KAS-pulse",
+      "dir": "artifacts/KAS-pulse",
+      "build": null,
+      "version": null
+    },
+    "KAS-timer": {
+      "port": 4176,
+      "title": "KAS-timer",
+      "dir": "artifacts/KAS-timer",
+      "build": "build",
+      "version": "1.4.67"
+    }
+  }
+}
