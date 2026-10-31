@@ -246,8 +246,10 @@
         list.innerHTML = '';
         Object.keys(reg.projects || {}).forEach(function (name) {
           var p = reg.projects[name];
-          // проекты без веб-сборки (только Android/HTML) в рамке не показываются
-          if (!p.build) return;
+          // в рамке показываем то, что реально существует на диске:
+          // проекты со сборкой (build) и статические (static + entry)
+          if (!p.build && !p.static) return;
+          if (p.available === false) return;
           var a = document.createElement('a');
           a.href = '/phone-frame.html?app=' + encodeURIComponent('http://localhost:' + p.port + '/');
           a.innerHTML = '<b>' + name + '</b><span>:' + p.port + '</span>';

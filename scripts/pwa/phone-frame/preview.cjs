@@ -17,7 +17,23 @@ const fs = require('fs');
 const net = require('net');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '../../..');
+// Корень воркспейса ищем сами: каталог, содержащий `artifacts`.
+// Раньше здесь было жёсткое `../../..` от __dirname. Это верно, только если
+// скрипт лежит в корне воркспейса; при копировании внутрь проекта (как в
+// KAS-aktive) корнем становился сам проект, и путь из projects.json
+// (`artifacts/<проект>`) удваивался. Поиск вверх работает в обоих случаях.
+function findWorkspaceRoot(start) {
+  let dir = path.resolve(start);
+  for (let i = 0; i < 8; i++) {
+    if (fs.existsSync(path.join(dir, 'artifacts'))) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return path.resolve(start, '../../..');
+}
+
+const ROOT = findWorkspaceRoot(__dirname);
 const REG = JSON.parse(fs.readFileSync(path.join(__dirname, 'projects.json'), 'utf8'));
 
 function fail(msg) {
@@ -70,11 +86,11 @@ async function main() {
   const doBuild = args.includes('--build');
   const p = REG.projects[name];
   if (!p) fail(`проект «${name}» не найден в projects.json. Известные: ${Object.keys(REG.projects).join(', ')}`);
-  if (!p.build) fail(`у проекта «${name}» нет веб-сборки (только Android/HTML) — рамка не применима`);
+  if (!p.build && !p.static) fail(`у проекта «${name}» нет веб-версии (только Android) — рамка не применима`);
 
   const projectDir = path.join(ROOT, p.dir);
   if (!fs.existsSync(projectDir)) fail(`каталог проекта не найден: ${projectDir}`);
-  const buildDir = path.join(projectDir, p.build);
+  const buildDir = p.build ? path.join(projectDir, p.build) : projectDir;
   const url = `http://localhost:${p.port}/`;
 
   // 1. Порт уже занят?
@@ -91,8 +107,8 @@ async function main() {
     );
   }
 
-  // 2. Сборка (по флагу) или проверка её наличия.
-  if (doBuild) {
+  // 2. Сборка (по флагу) или проверка её наличия. Статические проекты не собираются.
+  if (doBuild && !p.static) {
     console.log(`Сборка «${name}»…`);
     const isWin = process.platform === 'win32';
     const r = spawnSync(
@@ -101,20 +117,39 @@ async function main() {
       { cwd: projectDir, stdio: 'inherit', shell: false }
     );
     if (r.status !== 0) fail('сборка завершилась с ошибкой');
+  } else if (p.static) {
+    // Проекты без сборки отдают свой готовый HTML (обычно preview.html).
+    const entry = p.entry || 'index.html';
+    if (!fs.existsSync(path.join(projectDir, entry))) {
+      fail(`нет входного файла: ${path.join(projectDir, entry)}. Укажи "entry" в projects.json.`);
+    }
   } else if (!fs.existsSync(path.join(buildDir, 'index.html'))) {
     fail(`нет сборки: ${path.join(buildDir, 'index.html')}. Запусти с --build или собери проект вручную.`);
   }
 
-  // 3. Поднимаем vite preview на закреплённом порту.
-  // Используем локальный vite проекта (npx не всегда есть в PATH фонового процесса).
-  const viteBin = path.join(projectDir, 'node_modules', 'vite', 'bin', 'vite.js');
-  if (!fs.existsSync(viteBin)) fail(`vite не установлен в ${projectDir} (нет node_modules/vite)`);
-  console.log(`Запуск vite preview для «${name}» на порту ${p.port}…`);
-  const child = spawn(
-    process.execPath,
-    [viteBin, 'preview', '--port', String(p.port), '--strictPort', '--host', '127.0.0.1'],
-    { cwd: projectDir, detached: true, stdio: 'ignore', shell: false }
-  );
+  // 3. Поднимаем сервер превью на закреплённом порту:
+  //    - проекты со сборкой — через локальный vite preview;
+  // 	  - статические проекты (static: true) — через static-server.cjs.
+  let child;
+  if (p.static) {
+    const staticSrv = path.join(__dirname, 'static-server.cjs');
+    console.log(`Запуск статического сервера для «${name}» на порту ${p.port}…`);
+    child = spawn(
+      process.execPath,
+      [staticSrv, projectDir, String(p.port), p.entry || 'index.html'],
+      { cwd: projectDir, detached: true, stdio: 'ignore', shell: false }
+    );
+  } else {
+    // Используем локальный vite проекта (npx не всегда есть в PATH фонового процесса).
+    const viteBin = path.join(projectDir, 'node_modules', 'vite', 'bin', 'vite.js');
+    if (!fs.existsSync(viteBin)) fail(`vite не установлен в ${projectDir} (нет node_modules/vite)`);
+    console.log(`Запуск vite preview для «${name}» на порту ${p.port}…`);
+    child = spawn(
+      process.execPath,
+      [viteBin, 'preview', '--port', String(p.port), '--strictPort', '--host', '127.0.0.1'],
+      { cwd: projectDir, detached: true, stdio: 'ignore', shell: false }
+    );
+  }
   child.unref();
 
   // 4. Проверка идентичности по <title>.

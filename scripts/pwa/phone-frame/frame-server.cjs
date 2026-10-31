@@ -23,6 +23,29 @@ function readProjects() {
   }
 }
 
+// Корень воркспейса: каталог, содержащий `artifacts`. Нужен, чтобы проверять,
+// существует ли проект на диске (в реестре могут остаться записи об удалённых).
+function findWorkspaceRoot(start) {
+  let dir = path.resolve(start);
+  for (let i = 0; i < 8; i++) {
+    if (fs.existsSync(path.join(dir, 'artifacts'))) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return path.resolve(start, '../../..');
+}
+const WS_ROOT = findWorkspaceRoot(__dirname);
+
+// Проект считается доступным, если его каталог и точка входа реально есть на диске.
+function projectAvailable(p) {
+  if (!p || !p.dir) return false;
+  const dir = path.join(WS_ROOT, p.dir);
+  if (!fs.existsSync(dir)) return false;
+  if (p.build) return fs.existsSync(path.join(dir, p.build, 'index.html'));
+  return fs.existsSync(path.join(dir, p.entry || 'index.html'));
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.png': 'image/png',
@@ -38,7 +61,8 @@ const MIME = {
 function projectUrl(name, reg) {
   const p = reg.projects && reg.projects[name];
   if (!p) return null;
-  return 'http://localhost:' + p.port + '/';
+  const host = reg.wslHost || 'localhost';
+  return 'http://' + host + ':' + p.port + '/';
 }
 
 http
@@ -48,8 +72,14 @@ http
     const query = new URLSearchParams(rawQuery || '');
 
     // Реестр проектов — чтобы сессия могла сверить порт, не читая файл.
+    // Поле available показывает, есть ли у проекта реальная веб-точка входа.
     if (p === '/projects.json') {
-      const body = JSON.stringify(readProjects(), null, 2);
+      const reg = readProjects();
+      const out = { framePort: reg.framePort, wslHost: reg.wslHost, projects: {} };
+      for (const [name, pr] of Object.entries(reg.projects || {})) {
+        out.projects[name] = Object.assign({}, pr, { available: projectAvailable(pr) });
+      }
+      const body = JSON.stringify(out, null, 2);
       res.writeHead(200, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store' });
       res.end(body);
       return;
@@ -59,6 +89,17 @@ http
     if (p === '/open') {
       const reg = readProjects();
       const name = query.get('project');
+      const entry = reg.projects && reg.projects[name];
+      if (entry && !projectAvailable(entry)) {
+        res.writeHead(409, { 'Content-Type': MIME['.html'] });
+        res.end(
+          '<h1>409: проект недоступен</h1><p>«' +
+            name +
+            '» есть в projects.json, но его каталог или точка входа не найдены. ' +
+            'Проверь поле «dir» (путь от корня воркспейса) и наличие сборки.</p>'
+        );
+        return;
+      }
       const target = name ? projectUrl(name, reg) : null;
       if (!target) {
         const known = Object.keys(reg.projects || {});

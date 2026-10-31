@@ -1,6 +1,7 @@
 {
-  "_comment": "Единственный источник правды: порты и каталоги веб-превью Android-проектов воркспейса. Новый проект = новая запись здесь + строка в .agents/AGENTS.md.",
+  "_comment": "Единственный источник правды: порты и каталоги веб-превью Android-проектов воркспейса. Пути в dir считаются от КОРНЯ воркспейса. Новый проект = новая запись здесь + строка в .agents/AGENTS.md.",
   "framePort": 4180,
+  "wslHost": "localhost",
   "projects": {
     "KAS-buh": {
       "port": 4173,
@@ -14,21 +15,40 @@
       "title": "KAS-active",
       "dir": "artifacts/KAS-aktive",
       "build": "build",
-      "version": "1.0.32"
-    },
-    "KAS-pulse": {
-      "port": 4175,
-      "title": "KAS-pulse",
-      "dir": "artifacts/KAS-pulse",
-      "build": null,
-      "version": null
+      "version": "1.0.36"
     },
     "KAS-timer": {
       "port": 4176,
       "title": "KAS-timer",
       "dir": "artifacts/KAS-timer",
       "build": "build",
-      "version": "1.4.67"
+      "version": "1.4.68"
+    },
+    "KAS-pulse": {
+      "port": 4175,
+      "title": "KAS Pulse",
+      "dir": "artifacts/KAS-pulse",
+      "build": null,
+      "static": true,
+      "entry": "preview.html",
+      "version": "2.40.0"
+    },
+    "tower-defense": {
+      "port": 4177,
+      "title": "Оборона Башни",
+      "dir": "tower-defense",
+      "build": null,
+      "static": true,
+      "version": "1.0.0"
+    },
+    "Kas-opределитель": {
+      "port": 4178,
+      "title": "Определитель номера",
+      "dir": "artifacts/Kas-opределитель",
+      "build": null,
+      "static": true,
+      "entry": "preview.html",
+      "version": "1.0.33"
     }
   }
 }

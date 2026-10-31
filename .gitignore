@@ -50,9 +50,11 @@ Thumbs.db
 
 # Android / Gradle (KAS-pulse)
 .gradle/
+.kotlin/
 build/
 local.properties
 *.apk
+*.aab
 *.idsig
 
 # Signing keys live outside the repository (C:/Users/kas/android-keystores)
@@ -64,3 +66,9 @@ local.properties
 artifacts/KAS-aktive/
 artifacts/KAS-buh/
 artifacts/KAS-pulse/
+
+# Остальные проекты воркспейса: у каждого свой .git, корневой репозиторий их не отслеживает.
+artifacts/Kas-opределитель/
+artifacts/KAS-timer/
+backups/
+downloads/
