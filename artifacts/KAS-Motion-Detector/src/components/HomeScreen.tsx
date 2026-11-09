@@ -42,6 +42,7 @@ function getNativeParams(): Record<string, any> {
             params.telegramEnabled = n === 2 || n === 3;
             params.telegramToken = s.telegramToken || '';
             params.telegramChatId = s.telegramChatId || '';
+            params.startDelaySeconds = parseInt(s.startDelay) || 0;
         }
     } catch {}
     return params;
@@ -127,6 +128,7 @@ export default function HomeScreen({ onNavigate }: { onNavigate: (s: 'settings' 
         let h1: PluginListenerHandle | null = null;
         let h2: PluginListenerHandle | null = null;
         let h3: PluginListenerHandle | null = null;
+        let h4: PluginListenerHandle | null = null;
 
         (async () => {
             try {
@@ -161,10 +163,26 @@ export default function HomeScreen({ onNavigate }: { onNavigate: (s: 'settings' 
                     }
                 });
             } catch {}
+            try {
+                h4 = await MotionDetector.addListener('countdown', (d: any) => {
+                    // Нативный отсчёт задержки (работает при заблокированном экране)
+                    if (!detectRef.current) return;
+                    const n = parseInt(d?.data || d);
+                    if (!isNaN(n)) {
+                        if (n > 0) {
+                            setCountdown(n);
+                            setStatusText(`Запуск через ${n} сек…`);
+                        } else {
+                            setCountdown(null);
+                            setStatusText('Запуск камеры…');
+                        }
+                    }
+                });
+            } catch {}
         })();
 
         return () => {
-            h1?.remove?.(); h2?.remove?.(); h3?.remove?.();
+            h1?.remove?.(); h2?.remove?.(); h3?.remove?.(); h4?.remove?.();
         };
     }, []);
 
@@ -245,10 +263,17 @@ export default function HomeScreen({ onNavigate }: { onNavigate: (s: 'settings' 
             // Превью придёт через событие previewFrame.
             detectRef.current = true;
             try {
-                const r = await MotionDetector.startDetection(getNativeParams());
+                const params = getNativeParams();
+                const delayed = (params.startDelaySeconds || 0) > 0;
+                const r = await MotionDetector.startDetection(params);
                 if (r?.success) {
-                    setCameraOn(true);
-                    setStatusText('Детекция активна');
+                    if (delayed) {
+                        // Нативный отсчёт начался; текст обновит слушатель countdown
+                        setCameraOn(false);
+                    } else {
+                        setCameraOn(true);
+                        setStatusText('Детекция активна');
+                    }
                 }
             } catch (err: any) {
                 const msg = String(err?.message || err || '');
@@ -351,6 +376,16 @@ export default function HomeScreen({ onNavigate }: { onNavigate: (s: 'settings' 
         const delay = getDelaySeconds();
         setIsDetecting(true);
 
+        if (isNative()) {
+            // Android: сервис стартует СРАЗУ (foreground), задержку отсчитывает нативно —
+            // детекция включится вовремя даже если заблокировать телефон сразу после нажатия ▶
+            setStatusText(delay > 0 ? `Запуск через ${delay} сек…` : 'Запуск камеры…');
+            if (delay > 0) setCountdown(delay);
+            startCamera(); // передаёт startDelaySeconds в сервис
+            return;
+        }
+
+        // Браузер: JS-отсчёт (фон не нужен)
         if (delay === 0) {
             setStatusText('Запуск камеры…');
             startCamera();
@@ -464,7 +499,7 @@ export default function HomeScreen({ onNavigate }: { onNavigate: (s: 'settings' 
             </div>
 
             {/* Версия приложения */}
-            <div style={{ position:'absolute', bottom:28, left:24, fontSize:11, color:'#555' }}>v1.8.1</div>
+            <div style={{ position:'absolute', bottom:28, left:24, fontSize:11, color:'#555' }}>v1.9.0</div>
 
             {/* FAB */}
             <button onClick={handleToggle} style={{ position:'absolute', bottom:24, right:24, width:56, height:56, borderRadius:28, border:'none', background: isDetecting || countdown !== null ? '#e53935' : '#4caf50', color:'#fff', fontSize:24, cursor:'pointer', boxShadow:'0 4px 14px rgba(0,0,0,.5)' }}>

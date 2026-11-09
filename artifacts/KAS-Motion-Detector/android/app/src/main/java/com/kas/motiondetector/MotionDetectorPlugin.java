@@ -105,6 +105,7 @@ public class MotionDetectorPlugin extends Plugin {
         i.putExtra("telegramToken",         call.getString("telegramToken", ""));
         i.putExtra("telegramChatId",        call.getString("telegramChatId", ""));
         i.putExtra("telegramEnabled",       call.getBoolean("telegramEnabled", false));
+        i.putExtra("startDelaySeconds",     call.getInt("startDelaySeconds", 0));
 
         try {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {

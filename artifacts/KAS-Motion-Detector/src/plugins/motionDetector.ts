@@ -8,6 +8,7 @@ export interface StartDetectionOptions {
     videoDurationSeconds?: number;
     photoIntervalSeconds?: number;
     maxPhotosPerEvent?: number;
+    startDelaySeconds?: number;
     recordVideo?: boolean;
     recordPhoto?: boolean;
     enableAlerts?: boolean;
@@ -52,6 +53,7 @@ export interface MotionDetectorPluginInterface {
     addListener(eventName: 'previewFrame', listenerFunc: (data: { data: string }) => void): Promise<PluginListenerHandle>;
     addListener(eventName: 'motionEvent', listenerFunc: (data: { data: string }) => void): Promise<PluginListenerHandle>;
     addListener(eventName: 'stateEvent', listenerFunc: (data: { running: boolean }) => void): Promise<PluginListenerHandle>;
+    addListener(eventName: 'countdown', listenerFunc: (data: { data: string }) => void): Promise<PluginListenerHandle>;
     removeAllListeners(): Promise<void>;
 }
 

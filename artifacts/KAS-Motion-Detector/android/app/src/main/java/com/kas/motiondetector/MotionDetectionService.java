@@ -97,6 +97,8 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
     private String telegramToken = "";
     private String telegramChatId = "";
     private boolean telegramEnabled = false;
+    private int startDelaySec = 0; // задержка перед включением детекции (нативный отсчёт)
+    private android.os.CountDownTimer startDelayTimer = null;
 
     private long cooldownUntil = 0L;
 
@@ -170,6 +172,7 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
         telegramToken = settings().getString("telegramToken", "");
         telegramChatId = settings().getString("telegramChatId", "");
         telegramEnabled = settings().getBoolean("telegramEnabled", false);
+        startDelaySec = settings().getInt("startDelaySeconds", 0);
     }
 
     private void applyParams(Intent intent) {
@@ -189,6 +192,9 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
             telegramToken = intent.getStringExtra("telegramToken");
             telegramChatId = intent.getStringExtra("telegramChatId");
             telegramEnabled = intent.getBooleanExtra("telegramEnabled", false);
+            // Задержка старта детекции (сек). Отсчитывается нативно — работает при заблокированном экране.
+            if (intent.hasExtra("startDelaySeconds"))
+                startDelaySec = intent.getIntExtra("startDelaySeconds", startDelaySec);
         }
         SharedPreferences.Editor ed = settings().edit();
         ed.putString("camSource", camSource);
@@ -201,6 +207,7 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
         ed.putBoolean("recordPhoto", recordPhoto);
         ed.putBoolean("enableAlerts", enableAlerts);
         ed.putBoolean("enableSaveNotifs", enableSaveNotifs);
+        ed.putInt("startDelaySeconds", startDelaySec);
         if (telegramToken != null) ed.putString("telegramToken", telegramToken);
         if (telegramChatId != null) ed.putString("telegramChatId", telegramChatId);
         ed.putBoolean("telegramEnabled", telegramEnabled);
@@ -236,7 +243,38 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
 
         acquireWakeLock();
         lifecycle.setCurrentState(Lifecycle.State.RESUMED);
-        startCamera();
+
+        // Задержка старта: нативный отсчёт — сработает даже при заблокированном экране
+        cancelStartDelayTimer();
+        if (startDelaySec > 0) {
+            updateNotif("Запуск через " + startDelaySec + " сек…");
+            Log.i(TAG, "Start delay " + startDelaySec + "s (native countdown)");
+            final int total = startDelaySec;
+            startDelayTimer = new android.os.CountDownTimer(total * 1000L, 1000L) {
+                @Override public void onTick(long msLeft) {
+                    int left = (int) Math.ceil(msLeft / 1000.0);
+                    updateNotif("Запуск детекции через " + left + " сек…");
+                    MotionDetectorPlugin.emitEvent("countdown", String.valueOf(left));
+                }
+                @Override public void onFinish() {
+                    startDelayTimer = null;
+                    if (running) {
+                        updateNotif("Включаю камеру…");
+                        MotionDetectorPlugin.emitEvent("countdown", "0");
+                        startCamera();
+                    }
+                }
+            }.start();
+        } else {
+            startCamera();
+        }
+    }
+
+    private void cancelStartDelayTimer() {
+        if (startDelayTimer != null) {
+            startDelayTimer.cancel();
+            startDelayTimer = null;
+        }
     }
 
     /** updateNotif до startForeground нельзя — стартуем foreground с текстом ошибки, потом убираем */
@@ -268,6 +306,7 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
     private void runStop() {
         Log.i(TAG, "Stopping detection");
         running = false;
+        cancelStartDelayTimer();
         releaseWakeLock();
         stopVideoRecording();
         try { lifecycle.setCurrentState(Lifecycle.State.DESTROYED); } catch (Exception ignored) {}
