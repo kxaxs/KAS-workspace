@@ -267,7 +267,7 @@ export default function SettingsScreen({ onBack }: { onBack: () => void }) {
             </button>
 
             {/* Версия приложения */}
-            <div style={{ textAlign:'center', fontSize:11, color:'#555', paddingBottom:24 }}>KAS-detector Pro v1.11.0</div>
+            <div style={{ textAlign:'center', fontSize:11, color:'#555', paddingBottom:24 }}>KAS-detector Pro v1.12.0</div>
         </div>
     );
 }
