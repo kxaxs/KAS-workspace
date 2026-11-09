@@ -499,7 +499,7 @@ export default function HomeScreen({ onNavigate }: { onNavigate: (s: 'settings' 
             </div>
 
             {/* Версия приложения */}
-            <div style={{ position:'absolute', bottom:28, left:24, fontSize:11, color:'#555' }}>v1.9.0</div>
+            <div style={{ position:'absolute', bottom:28, left:24, fontSize:11, color:'#555' }}>v1.9.1</div>
 
             {/* FAB */}
             <button onClick={handleToggle} style={{ position:'absolute', bottom:24, right:24, width:56, height:56, borderRadius:28, border:'none', background: isDetecting || countdown !== null ? '#e53935' : '#4caf50', color:'#fff', fontSize:24, cursor:'pointer', boxShadow:'0 4px 14px rgba(0,0,0,.5)' }}>

@@ -404,6 +404,13 @@ export default function GalleryScreen({ onBack }: { onBack: () => void }) {
                         <button onClick={onBack} style={{ background:'none', border:'none', color:'#fff', fontSize:24, cursor:'pointer', padding:0, lineHeight:1 }}>←</button>
                         <h2 style={{ margin:0, fontSize:20, flex:1 }}>Галерея</h2>
                         {loading && <span style={{ fontSize:12, color:'#555' }}>загрузка…</span>}
+                        {items.length > 0 && !confirmDeleteAll && (
+                            <button onClick={() => setConfirmDeleteAll(true)}
+                                    title={`Удалить все записи (${counts.all})`}
+                                    style={{ background:'rgba(229,57,53,.12)', border:'1px solid rgba(229,57,53,.35)', borderRadius:10, padding:'6px 12px', fontSize:17, cursor:'pointer', lineHeight:1 }}>
+                                🗑
+                            </button>
+                        )}
                     </>
                 )}
             </div>
@@ -489,16 +496,6 @@ export default function GalleryScreen({ onBack }: { onBack: () => void }) {
                             disabled={selectedIds.size === 0}
                             style={{ flex:1, background:'rgba(229,57,53,.15)', border:'1px solid rgba(229,57,53,.4)', color:'#e53935', borderRadius:10, padding:'12px 0', fontSize:14, cursor:'pointer', fontWeight:600 }}>
                         🗑 Удалить выбранные ({selectedIds.size})
-                    </button>
-                </div>
-            )}
-
-            {/* Кнопка "Удалить всё" */}
-            {!selectionMode && items.length > 0 && !viewer && !confirmDeleteAll && (
-                <div style={{ padding:'0 16px 16px' }}>
-                    <button onClick={() => setConfirmDeleteAll(true)}
-                            style={{ width:'100%', background:'rgba(229,57,53,.1)', border:'1px solid rgba(229,57,53,.25)', color:'#e57373', borderRadius:10, padding:'10px 0', fontSize:13, cursor:'pointer' }}>
-                        🗑 Удалить все записи ({counts.all})
                     </button>
                 </div>
             )}
