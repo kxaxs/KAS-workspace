@@ -157,9 +157,21 @@ export default function HomeScreen({ onNavigate }: { onNavigate: (s: 'settings' 
             } catch {}
             try {
                 h3 = await MotionDetector.addListener('stateEvent', (d: any) => {
-                    // Сервис сообщает состояние (в т.ч. после рестарта WebView)
-                    if (d?.running && detectRef.current) {
+                    // Сервис сообщает состояние (в т.ч. остановку кнопкой в уведомлении)
+                    let ev = d;
+                    if (d && typeof d.data === 'string') {
+                        try { ev = JSON.parse(d.data); } catch { ev = d; }
+                    }
+                    if (ev?.running === true && detectRef.current) {
                         setCameraOn(true);
+                    } else if (ev?.running === false) {
+                        // Остановлено извне (кнопка "Стоп" в уведомлении) — синхронизируем UI
+                        detectRef.current = false;
+                        setIsDetecting(false);
+                        setCountdown(null);
+                        setCameraOn(false);
+                        setPreviewSrc(null);
+                        setStatusText('Остановлено (из уведомления)');
                     }
                 });
             } catch {}
@@ -499,7 +511,7 @@ export default function HomeScreen({ onNavigate }: { onNavigate: (s: 'settings' 
             </div>
 
             {/* Версия приложения */}
-            <div style={{ position:'absolute', bottom:28, left:24, fontSize:11, color:'#555' }}>v1.10.1</div>
+            <div style={{ position:'absolute', bottom:28, left:24, fontSize:11, color:'#555' }}>v1.11.0</div>
 
             {/* FAB */}
             <button onClick={handleToggle} style={{ position:'absolute', bottom:24, right:24, width:56, height:56, borderRadius:28, border:'none', background: isDetecting || countdown !== null ? '#e53935' : '#4caf50', color:'#fff', fontSize:24, cursor:'pointer', boxShadow:'0 4px 14px rgba(0,0,0,.5)' }}>

@@ -247,6 +247,8 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
         acquireWakeLock();
         lifecycle.setCurrentState(Lifecycle.State.RESUMED);
         startOrientationListener();
+        // Сообщаем UI, что детекция запущена
+        MotionDetectorPlugin.emitEvent("stateEvent", "{\"running\":true}");
 
         // Задержка старта: нативный отсчёт — сработает даже при заблокированном экране
         cancelStartDelayTimer();
@@ -379,6 +381,8 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
     private void runStop() {
         Log.i(TAG, "Stopping detection");
         running = false;
+        // Сообщаем UI, что детекция остановлена (напр., кнопкой в уведомлении)
+        MotionDetectorPlugin.emitEvent("stateEvent", "{\"running\":false}");
         cancelStartDelayTimer();
         stopOrientationListener();
         pendingRotation = null;
@@ -837,6 +841,12 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
         PendingIntent pi = PendingIntent.getActivity(
                 this, 0, new Intent(this, MainActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        // Кнопка "Стоп" прямо в уведомлении — выключает детекцию без открытия приложения
+        Intent stop = new Intent(this, MotionDetectionService.class);
+        stop.setAction(ACTION_STOP);
+        PendingIntent stopPi = PendingIntent.getService(
+                this, 2, stop,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle("KAS-detector Pro")
                 .setContentText(text)
@@ -844,6 +854,7 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
                 .setContentIntent(pi)
                 .setOngoing(true)
                 .setWhen(System.currentTimeMillis())
+                .addAction(0, "⏹ Стоп", stopPi)
                 .build();
     }
 
