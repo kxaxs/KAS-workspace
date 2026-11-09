@@ -394,6 +394,37 @@ public class MotionDetectorPlugin extends Plugin {
 
     /** РџРѕР»РЅРѕСЂР°Р·РјРµСЂРЅС‹Р№ РєР°РґСЂ РґР»СЏ РїСЂРѕСЃРјРѕС‚СЂР°: С„РѕС‚Рѕ вЂ” РѕСЂРёРіРёРЅР°Р» (РѕРіСЂР°РЅРёС‡РµРЅ РґРѕ ~1600px),
      *  РІРёРґРµРѕ вЂ” Р±РѕР»СЊС€РѕР№ РєР°РґСЂ РёР· СЃРµСЂРµРґРёРЅС‹ СЂРѕР»РёРєР°. */
+    /** Rotate bitmap by degrees, returns source if deg==0 or bmp==null. */
+    private static android.graphics.Bitmap rotateBitmap(android.graphics.Bitmap bmp, int deg) {
+        if (bmp == null || deg % 360 == 0) return bmp;
+        try {
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.postRotate(deg);
+            android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), m, true);
+            if (out != bmp) bmp.recycle();
+            return out;
+        } catch (Exception e) {
+            return bmp;
+        }
+    }
+
+    /** EXIF orientation of a JPEG -> rotation degrees (0/90/180/270). */
+    private static int exifOrientation(android.content.ContentResolver cr, android.net.Uri uri) {
+        try (java.io.InputStream in = cr.openInputStream(uri)) {
+            android.media.ExifInterface exif = new android.media.ExifInterface(in);
+            int o = exif.getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION,
+                    android.media.ExifInterface.ORIENTATION_NORMAL);
+            switch (o) {
+                case android.media.ExifInterface.ORIENTATION_ROTATE_90:  return 90;
+                case android.media.ExifInterface.ORIENTATION_ROTATE_180: return 180;
+                case android.media.ExifInterface.ORIENTATION_ROTATE_270: return 270;
+                default: return 0;
+            }
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     @PluginMethod
     public void getFullImage(PluginCall call) {
         Long id = mediaId(call);
@@ -420,7 +451,11 @@ public class MotionDetectorPlugin extends Plugin {
                 android.media.MediaMetadataRetriever r = new android.media.MediaMetadataRetriever();
                 try {
                     r.setDataSource(getContext(), uri);
-                    bmp = r.getFrameAtTime(0); // РїРµСЂРІС‹Р№ РєР°РґСЂ
+                    bmp = r.getFrameAtTime(0);
+                    // Rotate frame by video rotation metadata, otherwise it may be sideways
+                    String rot = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
+                    int deg = rot != null ? Integer.parseInt(rot) : 0;
+                    bmp = rotateBitmap(bmp, deg);
                 } finally {
                     try { r.release(); } catch (Exception ignored) {}
                 }
@@ -440,6 +475,8 @@ public class MotionDetectorPlugin extends Plugin {
                 try (java.io.InputStream in = cr.openInputStream(uri)) {
                     bmp = android.graphics.BitmapFactory.decodeStream(in, null, o2);
                 }
+                // Rotate by EXIF orientation (CameraX writes it into JPEG)
+                bmp = rotateBitmap(bmp, exifOrientation(cr, uri));
             }
 
             if (bmp != null) {
@@ -486,6 +523,10 @@ public class MotionDetectorPlugin extends Plugin {
                 try {
                     r.setDataSource(getContext(), uri);
                     bmp = r.getFrameAtTime(0);
+                    // Rotate frame by video rotation metadata, otherwise it may be sideways
+                    String rot = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
+                    int deg = rot != null ? Integer.parseInt(rot) : 0;
+                    bmp = rotateBitmap(bmp, deg);
                 } finally {
                     try { r.release(); } catch (Exception ignored) {}
                 }
@@ -510,6 +551,7 @@ public class MotionDetectorPlugin extends Plugin {
                 try (java.io.InputStream in = cr.openInputStream(uri)) {
                     bmp = android.graphics.BitmapFactory.decodeStream(in, null, o2);
                 }
+                bmp = rotateBitmap(bmp, exifOrientation(cr, uri));
                 if (bmp == null) ret.put("error", "Р¤Р°Р№Р» РЅРµ РґРµРєРѕРґРёСЂСѓРµС‚СЃСЏ (РЅРµ JPEG?)");
             }
             if (bmp != null) {

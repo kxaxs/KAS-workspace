@@ -314,11 +314,13 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
 
     /** Map: наклон телефона -> rotation (Surface.ROTATION_*) */
     private int rotationFromOrientation(int orientation) {
-        // порог 45° с гистерезисом ~10° вокруг диагоналей
+        // Порог 45°. ВАЖНО: 90° датчика = верх устройства смотрит вправо
+        // (поворот по часовой) -> экран повёрнут на ROTATION_270. Сопоставление
+        // как в официальном сэмпле CameraX.
         if (orientation >= 315 || orientation < 45) return android.view.Surface.ROTATION_0;   // вертикально
-        if (orientation >= 45 && orientation < 135) return android.view.Surface.ROTATION_90;  // наклон влево
+        if (orientation >= 45 && orientation < 135) return android.view.Surface.ROTATION_270; // верх смотрит вправо
         if (orientation >= 135 && orientation < 225) return android.view.Surface.ROTATION_180;
-        return android.view.Surface.ROTATION_270;                                             // наклон вправо
+        return android.view.Surface.ROTATION_90;                                             // верх смотрит влево
     }
 
     /** Применить новый rotation: сразу если записи нет; иначе после её завершения */

@@ -103,7 +103,7 @@ function Thumb({ item, selected, selectionMode, onClick, onLongPress }: {
 }
 
 /** Полноэкранный контент: фото — оригинал + pinch-зум и панорамирование, видео — кадр + проигрывание */
-function ViewerContent({ item }: { item: MediaItem }) {
+function ViewerContent({ item, onPrev, onNext }: { item: MediaItem; onPrev: () => void; onNext: () => void }) {
     const [src, setSrc] = useState<string | null>(null);
     const [err, setErr] = useState<string | null>(null);
 
@@ -118,6 +118,8 @@ function ViewerContent({ item }: { item: MediaItem }) {
         dragging: boolean;
         last: { x: number; y: number };
     } | null>(null);
+    // Свайп между файлами (одним пальцем, только когда нет зума)
+    const swipeRef = useRef<{ x: number; y: number; active: boolean } | null>(null);
 
     useEffect(() => {
         let alive = true;
@@ -137,6 +139,7 @@ function ViewerContent({ item }: { item: MediaItem }) {
 
     function onTouchStart(e: React.TouchEvent) {
         if (e.touches.length === 2) {
+            swipeRef.current = null;
             pinchRef.current = {
                 baseScale: scale,
                 baseDist: dist(e.touches[0], e.touches[1]) || 1,
@@ -150,17 +153,28 @@ function ViewerContent({ item }: { item: MediaItem }) {
             };
         } else if (e.touches.length === 1 && scale > 1) {
             // панорамирование одним пальцем при увеличении
+            swipeRef.current = null;
             pinchRef.current = {
                 baseScale: scale, baseDist: 0, basePan: { ...pan },
                 mid: { x: 0, y: 0 },
                 dragging: true,
                 last: { x: e.touches[0].clientX, y: e.touches[0].clientY },
             };
+        } else if (e.touches.length === 1) {
+            // начало возможного свайпа между файлами
+            swipeRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, active: true };
         }
     }
 
     function onTouchMove(e: React.TouchEvent) {
         const p = pinchRef.current;
+        // Свайп: гасим, если жест стал вертикальным или перерос в мультитач
+        const s = swipeRef.current;
+        if (s && s.active && e.touches.length === 1) {
+            const dx = e.touches[0].clientX - s.x;
+            const dy = e.touches[0].clientY - s.y;
+            if (Math.abs(dy) > Math.abs(dx)) s.active = false;
+        }
         if (!p) return;
         if (p.dragging && e.touches.length === 1) {
             const dx = e.touches[0].clientX - p.last.x;
@@ -179,7 +193,21 @@ function ViewerContent({ item }: { item: MediaItem }) {
         }
     }
 
-    function onTouchEnd() {
+    function onTouchEnd(e: React.TouchEvent) {
+        // Свайп между файлами: гориз. смещение >60px, вертикаль заметно меньше, зума нет
+        const s = swipeRef.current;
+        if (s && s.active && scale <= 1 && e.changedTouches.length === 1) {
+            const dx = e.changedTouches[0].clientX - s.x;
+            const dy = e.changedTouches[0].clientY - s.y;
+            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                swipeRef.current = null;
+                pinchRef.current = null;
+                if (dx < 0) onNext();
+                else onPrev();
+                return;
+            }
+        }
+        swipeRef.current = null;
         if (scale <= 1.02) { setScale(1); setPan({ x: 0, y: 0 }); }
         pinchRef.current = null;
     }
@@ -327,6 +355,22 @@ export default function GalleryScreen({ onBack }: { onBack: () => void }) {
     const visible = items
         .filter(i => filter === 'all' || i.type === filter)
         .sort((a, b) => sortDir === 'new' ? b.date - a.date : a.date - b.date);
+
+    /* Свайп-навигация в просмотрщике по текущему списку visible */
+    const visibleRef = useRef(visible);
+    visibleRef.current = visible;
+    function viewerStep(delta: number) {
+        setViewer(prev => {
+            if (!prev) return prev;
+            const list = visibleRef.current;
+            const idx = list.findIndex(i => i.id === prev.id);
+            if (idx < 0) return prev;
+            const ni = (idx + delta + list.length) % list.length;
+            return list[ni] ?? prev;
+        });
+    }
+    const viewerGoPrev = useCallback(() => viewerStep(-1), []);
+    const viewerGoNext = useCallback(() => viewerStep(1), []);
 
     /* Мультиселект */
     function toggleSelect(id: number) {
@@ -518,7 +562,7 @@ export default function GalleryScreen({ onBack }: { onBack: () => void }) {
                             ↗ Открыть
                         </button>
                     </div>
-                    <ViewerContent item={viewer} />
+                    <ViewerContent item={viewer} onPrev={viewerGoPrev} onNext={viewerGoNext} />
                     <div style={{ padding:'12px 16px', display:'flex', justifyContent:'center', background:'rgba(0,0,0,.6)', flexShrink:0 }}>
                         <button onClick={() => setConfirmDeleteViewer(true)}
                                 disabled={deletingViewer}
