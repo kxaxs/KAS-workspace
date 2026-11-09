@@ -354,8 +354,11 @@ public class MotionDetectorPlugin extends Plugin {
                 con.setDoOutput(true);
                 con.setConnectTimeout(10000);
                 con.setReadTimeout(10000);
+                // Charset headers: otherwise Telegram may treat body as Latin-1 -> mojibake in Cyrillic
+                con.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+                con.setRequestProperty("Accept-Charset", "UTF-8");
                 String body = "chat_id=" + java.net.URLEncoder.encode(chatId, "UTF-8")
-                        + "&text=" + java.net.URLEncoder.encode("вњ… KAS-detector: СЃРІСЏР·СЊ СѓСЃС‚Р°РЅРѕРІР»РµРЅР°!", "UTF-8");
+                        + "&text=" + java.net.URLEncoder.encode("KAS-detector: test OK", "UTF-8");
                 con.getOutputStream().write(body.getBytes("UTF-8"));
                 int code = con.getResponseCode();
                 String resp = "";

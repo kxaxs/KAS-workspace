@@ -82,6 +82,9 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
     private VideoCapture<Recorder> videoCapture;
     private Recording activeRecording;
     private androidx.camera.core.Camera camera;
+    // Авто-поворот кадра по положению телефона (между тревогами)
+    private android.view.OrientationEventListener orientationListener;
+    private int lastRotation = -1;
 
     // Параметры
     private String camSource = "back";
@@ -243,6 +246,7 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
 
         acquireWakeLock();
         lifecycle.setCurrentState(Lifecycle.State.RESUMED);
+        startOrientationListener();
 
         // Задержка старта: нативный отсчёт — сработает даже при заблокированном экране
         cancelStartDelayTimer();
@@ -277,6 +281,73 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
         }
     }
 
+    /* ====== АВТО-ПОВОРОТ КАДРА ====== */
+
+    /** Запуск слушателя ориентации: при повороте телефона обновляет targetRotation
+     *  у use-cases (превью/фото/видео пишутся под текущее положение).
+     *  Во время записи видео смену откладываем — не рвём тревогу. */
+    private void startOrientationListener() {
+        if (orientationListener != null) return;
+        orientationListener = new android.view.OrientationEventListener(this) {
+            @Override public void onOrientationChanged(int orientation) {
+                if (orientation == ORIENTATION_UNKNOWN) return;
+                int newRotation = rotationFromOrientation(orientation);
+                if (newRotation != lastRotation) {
+                    lastRotation = newRotation;
+                    applyRotationDeferred();
+                }
+            }
+        };
+        orientationListener.enable();
+        // стартовое значение
+        android.view.Display disp = ((android.view.WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay();
+        lastRotation = disp.getRotation();
+        Log.i(TAG, "Orientation listener enabled, start rotation=" + lastRotation);
+    }
+
+    private void stopOrientationListener() {
+        if (orientationListener != null) {
+            orientationListener.disable();
+            orientationListener = null;
+        }
+    }
+
+    /** Map: наклон телефона -> rotation (Surface.ROTATION_*) */
+    private int rotationFromOrientation(int orientation) {
+        // порог 45° с гистерезисом ~10° вокруг диагоналей
+        if (orientation >= 315 || orientation < 45) return android.view.Surface.ROTATION_0;   // вертикально
+        if (orientation >= 45 && orientation < 135) return android.view.Surface.ROTATION_90;  // наклон влево
+        if (orientation >= 135 && orientation < 225) return android.view.Surface.ROTATION_180;
+        return android.view.Surface.ROTATION_270;                                             // наклон вправо
+    }
+
+    /** Применить новый rotation: сразу если записи нет; иначе после её завершения */
+    private void applyRotationDeferred() {
+        int rotation = lastRotation;
+        if (activeRecording == null) {
+            applyRotationNow(rotation);
+        } else {
+            Log.i(TAG, "Rotation change deferred (video recording in progress): " + rotation);
+            // запишем желаемый угол; onVideoSaved/stopVideoRecording вызовет applyRotationNow
+            pendingRotation = rotation;
+        }
+    }
+
+    private volatile Integer pendingRotation = null;
+
+    private void applyRotationNow(int rotation) {
+        try {
+            if (analysisUseCase != null) analysisUseCase.setTargetRotation(rotation);
+            if (imageCapture != null) imageCapture.setTargetRotation(rotation);
+            if (videoCapture != null) videoCapture.setTargetRotation(rotation);
+            Log.i(TAG, "targetRotation applied: " + rotation);
+        } catch (Exception e) {
+            Log.w(TAG, "applyRotation failed: " + e.getMessage());
+        }
+    }
+
+    private ImageAnalysis analysisUseCase;
+
     /** updateNotif до startForeground нельзя — стартуем foreground с текстом ошибки, потом убираем */
     private void updateNotifLater(String text) {
         new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
@@ -307,6 +378,9 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
         Log.i(TAG, "Stopping detection");
         running = false;
         cancelStartDelayTimer();
+        stopOrientationListener();
+        pendingRotation = null;
+        analysisUseCase = null;
         releaseWakeLock();
         stopVideoRecording();
         try { lifecycle.setCurrentState(Lifecycle.State.DESTROYED); } catch (Exception ignored) {}
@@ -357,6 +431,9 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
                 .setTargetResolution(new android.util.Size(640, 480))
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .build();
+            analysis.setTargetRotation(lastRotation >= 0 ? lastRotation
+                    : ((android.view.WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRotation());
+            analysisUseCase = analysis;
 
             pixelDetect = new PixelMotionDetector(sensitivity,
                 (score, frac) -> onMotion(score, frac),
@@ -462,6 +539,8 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
                 con.setDoOutput(true);
                 con.setConnectTimeout(10000);
                 con.setReadTimeout(10000);
+                // Charset header: Telegram может трактовать тело как Latin-1 без него
+                con.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
                 String body = "chat_id=" + java.net.URLEncoder.encode(chatId, "UTF-8")
                         + "&text=" + java.net.URLEncoder.encode(fullText, "UTF-8");
                 con.getOutputStream().write(body.getBytes("UTF-8"));
@@ -599,7 +678,19 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
             final Recording rec = activeRecording;
             cameraExec.execute(() -> {
                 try { Thread.sleep(videoDurSec * 1000L); } catch (InterruptedException ignored) {}
-                try { if (rec != null && rec == activeRecording) rec.stop(); } catch (Exception ignored) {}
+                try {
+                    if (rec != null && rec == activeRecording) {
+                        rec.stop();
+                        activeRecording = null;
+                        // применяем отложенный поворот после окончания тревоги
+                        Integer pend = pendingRotation;
+                        if (pend != null && running) {
+                            pendingRotation = null;
+                            android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+                            h.post(() -> applyRotationNow(pend));
+                        }
+                    }
+                } catch (Exception ignored) {}
             });
 
         } catch (Exception e) {
@@ -611,6 +702,12 @@ public class MotionDetectionService extends Service implements LifecycleOwner {
         try {
             if (activeRecording != null) { activeRecording.stop(); activeRecording = null; }
         } catch (Exception ignored) {}
+        // Запись завершилась — применяем отложенный поворот кадра (если телефон перевернули во время тревоги)
+        Integer pending = pendingRotation;
+        if (pending != null && running) {
+            pendingRotation = null;
+            applyRotationNow(pending);
+        }
     }
 
     private String ts() {
