@@ -123,7 +123,7 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, x -> val b = x.getInsets(WindowInsetsCompat.Type.systemBars()); v.setPadding(dp(24), b.top + dp(12), dp(24), b.bottom + dp(12)); x }
         val titleRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         titleRow.addView(TextView(this).apply { text = "KAS-прослушка"; textSize = 27f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD); includeFontPadding = false }, LinearLayout.LayoutParams(0, -2, 1f))
-        titleRow.addView(TextView(this).apply { text = "v1.0.2"; textSize = 10f; setTextColor(Color.rgb(157, 163, 180)); gravity = Gravity.CENTER_VERTICAL; includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2))
+        titleRow.addView(TextView(this).apply { text = "v1.0.3"; textSize = 10f; setTextColor(Color.rgb(157, 163, 180)); gravity = Gravity.CENTER_VERTICAL; includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2))
         root.addView(titleRow, wrap())
         root.addView(label("микрофон телефона → наушники").apply { textSize = 14f; setPadding(0, dp(3), 0, 0) }, wrap())
         state = label("готово к запуску").apply { textSize = 14f; gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(1)) }
@@ -172,7 +172,7 @@ class MainActivity : AppCompatActivity() {
         playbackBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE; setPadding(0, 0, 0, 0); clipChildren = false; clipToPadding = false }
         playbackState = label("00:00").apply { textSize = 10f; setPadding(0, 0, 0, 0); includeFontPadding = false; minHeight = 0; gravity = Gravity.CENTER_VERTICAL }
         playbackDuration = label("00:00").apply { textSize = 10f; setPadding(0, 0, 0, 0); includeFontPadding = false; minHeight = 0; gravity = Gravity.CENTER_VERTICAL; textAlignment = View.TEXT_ALIGNMENT_VIEW_END }
-        playbackSlider = Slider(this).apply { valueFrom = 0f; valueTo = 1f; minimumHeight = 0; setPadding(0, 0, 0, 0); addOnChangeListener { _, v, fromUser -> if (fromUser) player?.seekTo(v.toInt()) } }
+        playbackSlider = Slider(this).apply { valueFrom = 0f; valueTo = 1f; minimumHeight = 0; setPadding(0, 0, 0, 0); setLabelFormatter { v -> time(v.toLong()) }; addOnChangeListener { _, v, fromUser -> if (fromUser) player?.seekTo(v.toInt()) } }
         val controls = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, 0) }
         controls.addView(button("▶").apply { insetTop = 0; insetBottom = 0; setBackgroundColor(Color.rgb(28, 25, 40)); setOnClickListener { player?.start() } }, LinearLayout.LayoutParams(0, dp(34), 1f))
         controls.addView(button("Ⅱ").apply { insetTop = 0; insetBottom = 0; setBackgroundColor(Color.rgb(28, 25, 40)); setOnClickListener { player?.pause() } }, LinearLayout.LayoutParams(0, dp(34), 1f))
