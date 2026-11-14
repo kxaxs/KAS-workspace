@@ -53,6 +53,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var playbackBox: LinearLayout
     private lateinit var playbackSlider: Slider
     private lateinit var playbackState: TextView
+    private lateinit var playbackDuration: TextView
     private val dp get() = { n: Int -> (n * resources.displayMetrics.density).roundToInt() }
     private val formats = arrayOf("WAV — PCM 16 бит", "M4A — AAC")
     private val formatDescriptions = arrayOf(
@@ -66,7 +67,8 @@ class MainActivity : AppCompatActivity() {
         override fun run() {
             player?.let { if (it.isPlaying) {
                 playbackSlider.value = it.currentPosition.toFloat().coerceIn(0f, playbackSlider.valueTo)
-                playbackState.text = "${time(it.currentPosition.toLong())} / ${time(it.duration.toLong())}"
+                playbackState.text = time(it.currentPosition.toLong())
+                playbackDuration.text = time(it.duration.toLong())
             } }
             handler.postDelayed(this, 250)
         }
@@ -118,7 +120,7 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, x -> val b = x.getInsets(WindowInsetsCompat.Type.systemBars()); v.setPadding(dp(24), b.top + dp(12), dp(24), b.bottom + dp(12)); x }
         val titleRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         titleRow.addView(TextView(this).apply { text = "KAS-прослушка"; textSize = 27f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD); includeFontPadding = false }, LinearLayout.LayoutParams(0, -2, 1f))
-        titleRow.addView(TextView(this).apply { text = "v1.0.0"; textSize = 10f; setTextColor(Color.rgb(157, 163, 180)); gravity = Gravity.CENTER_VERTICAL; includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2))
+        titleRow.addView(TextView(this).apply { text = "v1.0.1"; textSize = 10f; setTextColor(Color.rgb(157, 163, 180)); gravity = Gravity.CENTER_VERTICAL; includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2))
         root.addView(titleRow, wrap())
         root.addView(label("микрофон телефона → наушники").apply { textSize = 14f; setPadding(0, dp(3), 0, 0) }, wrap())
         state = label("готово к запуску").apply { textSize = 14f; gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(1)) }
@@ -165,14 +167,18 @@ class MainActivity : AppCompatActivity() {
         filesScroll.addView(filesBox, LinearLayout.LayoutParams(-1, -2))
         root.addView(filesScroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(1) })
         playbackBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE; setPadding(0, 0, 0, 0); clipChildren = false; clipToPadding = false }
-        playbackState = label("00:00 / 00:00").apply { textSize = 10f; setPadding(0, 0, 0, 0); includeFontPadding = false; minHeight = 0; gravity = Gravity.CENTER_VERTICAL }
+        playbackState = label("00:00").apply { textSize = 10f; setPadding(0, 0, 0, 0); includeFontPadding = false; minHeight = 0; gravity = Gravity.CENTER_VERTICAL }
+        playbackDuration = label("00:00").apply { textSize = 10f; setPadding(0, 0, 0, 0); includeFontPadding = false; minHeight = 0; gravity = Gravity.CENTER_VERTICAL; textAlignment = View.TEXT_ALIGNMENT_VIEW_END }
         playbackSlider = Slider(this).apply { valueFrom = 0f; valueTo = 1f; minimumHeight = 0; setPadding(0, 0, 0, 0); addOnChangeListener { _, v, fromUser -> if (fromUser) player?.seekTo(v.toInt()) } }
         val controls = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, 0) }
         controls.addView(button("▶").apply { insetTop = 0; insetBottom = 0; setBackgroundColor(Color.rgb(28, 25, 40)); setOnClickListener { player?.start() } }, LinearLayout.LayoutParams(0, dp(34), 1f))
         controls.addView(button("Ⅱ").apply { insetTop = 0; insetBottom = 0; setBackgroundColor(Color.rgb(28, 25, 40)); setOnClickListener { player?.pause() } }, LinearLayout.LayoutParams(0, dp(34), 1f))
         controls.addView(button("■").apply { insetTop = 0; insetBottom = 0; setBackgroundColor(Color.rgb(28, 25, 40)); setOnClickListener { player?.pause(); player?.seekTo(0); if(::playbackSlider.isInitialized) playbackSlider.value = 0f } }, LinearLayout.LayoutParams(0, dp(34), 1f))
-        playbackBox.addView(playbackState, LinearLayout.LayoutParams(-1, dp(14)))
-        playbackBox.addView(playbackSlider, LinearLayout.LayoutParams(-1, dp(14)))
+        val timeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, 0) }
+        timeRow.addView(playbackState, LinearLayout.LayoutParams(dp(42), dp(14)))
+        timeRow.addView(playbackSlider, LinearLayout.LayoutParams(0, dp(14), 1f).apply { marginStart = dp(4); marginEnd = dp(4) })
+        timeRow.addView(playbackDuration, LinearLayout.LayoutParams(dp(42), dp(14)))
+        playbackBox.addView(timeRow, LinearLayout.LayoutParams(-1, dp(14)))
         playbackBox.addView(controls, LinearLayout.LayoutParams(-1, dp(34)))
         return root
     }
@@ -235,14 +241,15 @@ class MainActivity : AppCompatActivity() {
         }
         stopPlayback()
         currentFile = file
-        playbackState.text = "подготовка..."
+        playbackState.text = "00:00"
         try {
             player = MediaPlayer().apply {
                 setOnPreparedListener { p ->
                     playbackBox.visibility = View.VISIBLE
                     playbackSlider.valueTo = p.duration.toFloat().coerceAtLeast(1f)
                     playbackSlider.value = 0f
-                    playbackState.text = "00:00 / ${time(p.duration.toLong())}"
+                    playbackState.text = "00:00"
+                    playbackDuration.text = time(p.duration.toLong())
                     p.start()
                     refreshFiles()
                     filesScroll.post {
@@ -261,7 +268,7 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                 }
-                setOnCompletionListener { playbackState.text = "завершено"; playbackSlider.value = 0f }
+                setOnCompletionListener { playbackState.text = "00:00"; playbackSlider.value = 0f }
                 setOnErrorListener { _, _, _ ->
                     stopPlayback()
                     refreshFiles()
@@ -281,7 +288,8 @@ class MainActivity : AppCompatActivity() {
         player?.release()
         player = null
         currentFile = null
-        if (::playbackState.isInitialized) playbackState.text = "00:00 / 00:00"
+        if (::playbackState.isInitialized) playbackState.text = "00:00"
+        if (::playbackDuration.isInitialized) playbackDuration.text = "00:00"
         if (::playbackBox.isInitialized) playbackBox.visibility = View.GONE
         if (::playbackSlider.isInitialized) playbackSlider.value = 0f
     }
