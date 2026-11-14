@@ -123,7 +123,7 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, x -> val b = x.getInsets(WindowInsetsCompat.Type.systemBars()); v.setPadding(dp(24), b.top + dp(12), dp(24), b.bottom + dp(12)); x }
         val titleRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         titleRow.addView(TextView(this).apply { text = "KAS-прослушка"; textSize = 27f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD); includeFontPadding = false }, LinearLayout.LayoutParams(0, -2, 1f))
-        titleRow.addView(TextView(this).apply { text = "v1.0.3"; textSize = 10f; setTextColor(Color.rgb(157, 163, 180)); gravity = Gravity.CENTER_VERTICAL; includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2))
+        titleRow.addView(TextView(this).apply { text = "v1.0.4"; textSize = 10f; setTextColor(Color.rgb(157, 163, 180)); gravity = Gravity.CENTER_VERTICAL; includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2))
         root.addView(titleRow, wrap())
         root.addView(label("микрофон телефона → наушники").apply { textSize = 14f; setPadding(0, dp(3), 0, 0) }, wrap())
         state = label("готово к запуску").apply { textSize = 14f; gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(1)) }
@@ -178,10 +178,11 @@ class MainActivity : AppCompatActivity() {
         controls.addView(button("Ⅱ").apply { insetTop = 0; insetBottom = 0; setBackgroundColor(Color.rgb(28, 25, 40)); setOnClickListener { player?.pause() } }, LinearLayout.LayoutParams(0, dp(34), 1f))
         controls.addView(button("■").apply { insetTop = 0; insetBottom = 0; setBackgroundColor(Color.rgb(28, 25, 40)); setOnClickListener { player?.pause(); player?.seekTo(0); if(::playbackSlider.isInitialized) playbackSlider.value = 0f } }, LinearLayout.LayoutParams(0, dp(34), 1f))
         val timeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, 0) }
-        timeRow.addView(playbackState, LinearLayout.LayoutParams(dp(42), dp(14)))
-        timeRow.addView(playbackSlider, LinearLayout.LayoutParams(0, dp(14), 1f).apply { marginStart = dp(4); marginEnd = dp(4) })
-        timeRow.addView(playbackDuration, LinearLayout.LayoutParams(dp(42), dp(14)))
-        playbackBox.addView(timeRow, LinearLayout.LayoutParams(-1, dp(14)))
+        timeRow.addView(playbackState, LinearLayout.LayoutParams(-2, dp(14)))
+        // -6dp компенсирует внутренний отступ трека Material Slider (16dp), иначе шкала начинается далеко от времени
+        timeRow.addView(playbackSlider, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = -dp(6); marginEnd = -dp(6) })
+        timeRow.addView(playbackDuration, LinearLayout.LayoutParams(-2, dp(14)))
+        playbackBox.addView(timeRow, LinearLayout.LayoutParams(-1, dp(48)))
         playbackBox.addView(controls, LinearLayout.LayoutParams(-1, dp(34)))
         return root
     }
