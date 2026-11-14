@@ -92,10 +92,8 @@ class MainActivity : AppCompatActivity() {
             val elapsed = i.getLongExtra(ListeningService.EXTRA_ELAPSED, 0)
             val file = i.getStringExtra(ListeningService.EXTRA_FILE).orEmpty()
             recording = on
-            recordButton.text = if (on) "■  ОСТАНОВИТЬ ЗАПИСЬ" else "●  НАЧАТЬ ЗАПИСЬ"
+            recordButton.text = if (on) "■  ОСТАНОВИТЬ ЗАПИСЬ  ${time(elapsed)}" else "●  НАЧАТЬ ЗАПИСЬ"
             progress.visibility = if (on) View.VISIBLE else View.GONE
-            recordStatus.text = if (on) "идёт запись  ${time(elapsed)}" else if (file.isNotEmpty()) "файл сохранён" else "запись не активна"
-            recordStatus.setTextColor(if (on) Color.rgb(248,113,113) else Color.rgb(157,163,180))
             refreshFiles()
         }
     }
@@ -123,7 +121,7 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, x -> val b = x.getInsets(WindowInsetsCompat.Type.systemBars()); v.setPadding(dp(24), b.top + dp(12), dp(24), b.bottom + dp(12)); x }
         val titleRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         titleRow.addView(TextView(this).apply { text = "KAS-прослушка"; textSize = 27f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD); includeFontPadding = false }, LinearLayout.LayoutParams(0, -2, 1f))
-        titleRow.addView(TextView(this).apply { text = "v1.0.5"; textSize = 10f; setTextColor(Color.rgb(157, 163, 180)); gravity = Gravity.CENTER_VERTICAL; includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2))
+        titleRow.addView(TextView(this).apply { text = "v1.0.8"; textSize = 10f; setTextColor(Color.rgb(157, 163, 180)); gravity = Gravity.CENTER_VERTICAL; includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2))
         root.addView(titleRow, wrap())
         root.addView(label("микрофон телефона → наушники").apply { textSize = 14f; setPadding(0, dp(3), 0, 0) }, wrap())
         state = label("готово к запуску").apply { textSize = 14f; gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(1)) }
@@ -160,7 +158,6 @@ class MainActivity : AppCompatActivity() {
         root.addView(recordButton, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(2) })
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { isIndeterminate = true; visibility = View.GONE }
         root.addView(progress, LinearLayout.LayoutParams(-1, dp(6)).apply { topMargin = dp(4) })
-        recordStatus = label("запись не активна").apply { setPadding(0, 0, 0, 0); includeFontPadding = false }; root.addView(recordStatus, LinearLayout.LayoutParams(-1, dp(14)))
         val filesHeader = LinearLayout(this).apply { gravity = Gravity.BOTTOM }
          filesHeader.addView(TextView(this).apply { text = "СОХРАНЁННЫЕ ФАЙЛЫ"; textSize = 12f; setTextColor(Color.rgb(139, 92, 246)); setTypeface(null, Typeface.BOLD); gravity = Gravity.BOTTOM; setPadding(0, dp(8), 0, dp(1)) }, LinearLayout.LayoutParams(0, dp(36), 1f))
          filesHeader.addView(button("🗑").apply { setTextColor(Color.RED); contentDescription = "удалить записи"; setOnClickListener { confirmDelete() } }, LinearLayout.LayoutParams(dp(52), dp(36)).apply { marginStart = dp(6) })
@@ -230,8 +227,11 @@ class MainActivity : AppCompatActivity() {
                 backgroundColor(if (isCurrent) true else isSelected)
                 setOnClickListener { playFile(file) }
                 setOnLongClickListener { if (!selectedFiles.add(file)) selectedFiles.remove(file); refreshFiles(); true }
+                // адаптивный шрифт: длинные имена сжимаются, размер файла всегда виден
+                setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, TypedValue.COMPLEX_UNIT_SP)
             }
-            filesBox.addView(b, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = if (filesBox.childCount == 0) 0 else 2 })
+            val rowGap = if (filesBox.childCount == 0) 0 else dp(1)
+            filesBox.addView(b, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = rowGap })
             if (isCurrent) filesBox.addView(playbackBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = playerGap })
         }
     }
