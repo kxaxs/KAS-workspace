@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.WindowManager
 import android.view.View
@@ -55,6 +56,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var playbackState: TextView
     private lateinit var playbackDuration: TextView
     private val dp get() = { n: Int -> (n * resources.displayMetrics.density).roundToInt() }
+    private val playerGap get() = mm(3f)
+    private fun mm(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_MM, v, resources.displayMetrics).roundToInt()
     private val formats = arrayOf("WAV — PCM 16 бит", "M4A — AAC")
     private val formatDescriptions = arrayOf(
         "WAV: без сжатия, максимальная точность. Большие файлы — для монтажа и анализа.",
@@ -120,7 +123,7 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, x -> val b = x.getInsets(WindowInsetsCompat.Type.systemBars()); v.setPadding(dp(24), b.top + dp(12), dp(24), b.bottom + dp(12)); x }
         val titleRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         titleRow.addView(TextView(this).apply { text = "KAS-прослушка"; textSize = 27f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD); includeFontPadding = false }, LinearLayout.LayoutParams(0, -2, 1f))
-        titleRow.addView(TextView(this).apply { text = "v1.0.1"; textSize = 10f; setTextColor(Color.rgb(157, 163, 180)); gravity = Gravity.CENTER_VERTICAL; includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2))
+        titleRow.addView(TextView(this).apply { text = "v1.0.2"; textSize = 10f; setTextColor(Color.rgb(157, 163, 180)); gravity = Gravity.CENTER_VERTICAL; includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2))
         root.addView(titleRow, wrap())
         root.addView(label("микрофон телефона → наушники").apply { textSize = 14f; setPadding(0, dp(3), 0, 0) }, wrap())
         state = label("готово к запуску").apply { textSize = 14f; gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(1)) }
@@ -228,7 +231,7 @@ class MainActivity : AppCompatActivity() {
                 setOnLongClickListener { if (!selectedFiles.add(file)) selectedFiles.remove(file); refreshFiles(); true }
             }
             filesBox.addView(b, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = if (filesBox.childCount == 0) 0 else 2 })
-            if (isCurrent) filesBox.addView(playbackBox)
+            if (isCurrent) filesBox.addView(playbackBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = playerGap })
         }
     }
 
@@ -255,7 +258,7 @@ class MainActivity : AppCompatActivity() {
                     filesScroll.post {
                         val target = filesBox.findViewWithTag<View>(file.absolutePath)
                         if (target != null) {
-                            val requiredBottom = target.bottom + playbackBox.height
+                            val requiredBottom = target.bottom + playerGap + playbackBox.height
                             val top = target.top
                             val bottom = requiredBottom
                             val visibleTop = filesScroll.scrollY
