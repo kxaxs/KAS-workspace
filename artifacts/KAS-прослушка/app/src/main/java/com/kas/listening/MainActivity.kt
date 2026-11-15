@@ -121,7 +121,7 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, x -> val b = x.getInsets(WindowInsetsCompat.Type.systemBars()); v.setPadding(dp(24), b.top + dp(12), dp(24), b.bottom + dp(12)); x }
         val titleRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         titleRow.addView(TextView(this).apply { text = "KAS-прослушка"; textSize = 27f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD); includeFontPadding = false }, LinearLayout.LayoutParams(0, -2, 1f))
-        titleRow.addView(TextView(this).apply { text = "v1.0.10"; textSize = 10f; setTextColor(Color.rgb(157, 163, 180)); gravity = Gravity.CENTER_VERTICAL; includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2))
+        titleRow.addView(TextView(this).apply { text = "v1.0.11"; textSize = 10f; setTextColor(Color.rgb(157, 163, 180)); gravity = Gravity.CENTER_VERTICAL; includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2))
         root.addView(titleRow, wrap())
         root.addView(label("микрофон телефона → наушники").apply { textSize = 14f; setPadding(0, dp(3), 0, 0) }, wrap())
         state = label("готово к запуску").apply { textSize = 14f; gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(1)) }
@@ -230,7 +230,7 @@ class MainActivity : AppCompatActivity() {
                 // адаптивный шрифт: длинные имена сжимаются, размер файла всегда виден
                 setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, TypedValue.COMPLEX_UNIT_SP)
             }
-            val rowGap = if (filesBox.childCount == 0) 0 else dp(1)
+            val rowGap = 0
             filesBox.addView(b, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = rowGap })
             if (isCurrent) filesBox.addView(playbackBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = playerGap })
         }

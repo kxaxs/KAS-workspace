@@ -322,7 +322,7 @@ class ListeningService : Service() {
             if (recorder == null) {
                 val directory = getExternalFilesDir("recordings") ?: filesDir
                 directory.mkdirs()
-                val stamp = SimpleDateFormat("dd.MM.yy_HH.mm.ss.SSS", Locale.US).format(Date())
+                val stamp = SimpleDateFormat("dd.MM.yy_HH.mm", Locale.US).format(Date())
                 val extension = if (recordingFormat == 1) "m4a" else "wav"
                 val file = File(directory, "kas_$stamp.$extension")
                 recordingFile = file.absolutePath; recordingStarted = System.currentTimeMillis(); recorder = if (recordingFormat == 1) AacRecorder(file) else WavWriter(file)
