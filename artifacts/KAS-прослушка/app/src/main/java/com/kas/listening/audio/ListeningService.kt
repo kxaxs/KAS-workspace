@@ -24,8 +24,6 @@ import java.io.RandomAccessFile
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlin.math.abs
-import kotlin.math.pow
 import kotlin.math.sqrt
 
 class ListeningService : Service() {
@@ -201,13 +199,7 @@ class ListeningService : Service() {
             stopSelf()
             return
         }
-        val focusResult = audioManager?.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN) ?: AudioManager.AUDIOFOCUS_REQUEST_FAILED
-        if (focusResult != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-            sendServiceState(false, "не удалось получить аудиофокус")
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
-            return
-        }
+        audioManager?.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
         val minBuffer = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (minBuffer <= 0) {
             sendServiceState(false, "микрофон не поддерживает нужный формат")
@@ -262,8 +254,6 @@ class ListeningService : Service() {
             var envelope = 0.02f
             var reductionGain = 1f
             var lastProgress = 0L
-            val filters = Array(5) { Biquad() }
-            val frequencies = floatArrayOf(125f, 250f, 500f, 1000f, 4000f)
             var fadeInSamples = 0
             val fadeInLength = SAMPLE_RATE / 20 // 50ms fade-in to avoid click
             try {
@@ -281,27 +271,10 @@ class ListeningService : Service() {
                     val eqGain = when (eq) { 0 -> 0.86f; 1 -> 1.04f; 2 -> 1.18f; 3 -> 1.0f; else -> 1.0f }
                     val custom = customBands.sum() / 5f
                     val customGain = (1f + custom * 0.08f).coerceIn(0.1f, 2.5f)
-                    if (eq == 3) {
-                        customBands.forEachIndexed { index, value ->
-                            filters[index].setCoefficients(frequencies[index], 0.75f, value, SAMPLE_RATE.toFloat())
-                        }
-                    } else {
-                        val preset = when (eq) {
-                            0 -> floatArrayOf(-3f, -1f, 1f, 0f, -2f)
-                            1 -> floatArrayOf(-2f, 1f, 3f, 1f, -2f)
-                            2 -> floatArrayOf(0f, 1f, 2f, 2f, 3f)
-                            else -> floatArrayOf(0f, 0f, 0f, 0f, 0f)
-                        }
-                        preset.forEachIndexed { index, value ->
-                            filters[index].setCoefficients(frequencies[index], 0.75f, value, SAMPLE_RATE.toFloat())
-                        }
-                    }
                     for (i in 0 until count) {
                         val sample = pcm[i] / 32768f
                         // Стабильный live-тракт: полосы не могут обнулить звук из-за коэффициентов.
                         var outSample = sample * reductionGain * gain * eqGain * customGain
-                        for (filter in filters) outSample = filter.process(outSample)
-                        outSample = outSample.coerceIn(-1f, 1f)
                         // fade-in to avoid click on start
                         if (fadeInSamples < fadeInLength) {
                             outSample *= (fadeInSamples.toFloat() / fadeInLength)
@@ -448,40 +421,4 @@ class ListeningService : Service() {
         private fun header(size: Int): ByteArray { val h = ByteArray(44); fun s(p: Int, v: String) { v.forEachIndexed { i, c -> h[p + i] = c.code.toByte() } }; fun n(p: Int, v: Int) { h[p] = v.toByte(); h[p + 1] = (v shr 8).toByte(); h[p + 2] = (v shr 16).toByte(); h[p + 3] = (v shr 24).toByte() }; s(0, "RIFF"); n(4, size + 36); s(8, "WAVEfmt "); n(16, 16); h[20] = 1; h[22] = 1; n(24, SAMPLE_RATE); n(28, SAMPLE_RATE * 2); h[32] = 2; h[34] = 16; s(36, "data"); n(40, size); return h }
     }
 
-    private fun applyFilters(sample: Float, filters: Array<Biquad>, frequencies: FloatArray): Float {
-        var result = sample
-        val custom = customBands.sum() / 5f
-        val gainLinear = (1f + custom * 0.12f).coerceAtLeast(0f)
-        val base = (if (eq == 0) 0.82f else if (eq == 2) 1.18f else 1f) * gainLinear
-        for (i in filters.indices) {
-            val f = frequencies[i].coerceAtLeast(20f).coerceAtMost(20000f)
-            val q = 0.7f + (eq * 0.2f).coerceIn(0f, 1f)
-            val gainDb = (if (i == 0) -2f else if (i == 1) 0f else if (i == 2) 2f else if (i == 3) 1f else -1f) + custom * 2f
-            filters[i].setCoefficients(f, q, gainDb, 48_000f)
-            result = filters[i].process(result)
-        }
-        return result
-    }
-
-    private class Biquad {
-        private var b0 = 1f; private var b1 = 0f; private var b2 = 0f; private var a0 = 1f; private var a1 = 0f; private var a2 = 0f
-        private var x1 = 0f; private var x2 = 0f; private var y1 = 0f; private var y2 = 0f
-        fun setCoefficients(f: Float, q: Float, gainDb: Float, sampleRate: Float) {
-            val A = 10f.pow(gainDb / 40f)
-            val omega = (2f * Math.PI * f / sampleRate).toFloat()
-            val alpha = (Math.sin(omega.toDouble()) / (2f * q.toDouble())).toFloat()
-            val a = A * (1f + alpha)
-            val b = A * (1f - alpha)
-            val c = (-2.0 * Math.cos(omega.toDouble())).toFloat()
-            val d = A - alpha
-            b0 = b / a; b1 = c / a; b2 = d / a; a0 = 1f
-            a1 = -c / a; a2 = -d / a
-        }
-        fun process(input: Float): Float {
-            val y = (b0 * input + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0
-            x2 = x1; x1 = input
-            y2 = y1; y1 = y
-            return y
-        }
-    }
 }
