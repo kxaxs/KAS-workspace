@@ -201,6 +201,13 @@ class ListeningService : Service() {
             stopSelf()
             return
         }
+        val focusResult = audioManager?.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN) ?: AudioManager.AUDIOFOCUS_REQUEST_FAILED
+        if (focusResult != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            sendServiceState(false, "не удалось получить аудиофокус")
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            return
+        }
         val minBuffer = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (minBuffer <= 0) {
             sendServiceState(false, "микрофон не поддерживает нужный формат")
@@ -221,26 +228,34 @@ class ListeningService : Service() {
             outTrack = AudioTrack.Builder()
                 .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                 .setAudioFormat(AudioFormat.Builder().setSampleRate(SAMPLE_RATE).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                .setBufferSizeInBytes(bufferSize).setTransferMode(AudioTrack.MODE_STREAM).build()
+                .setBufferSizeInBytes(bufferSize)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
         } catch (error: Exception) {
             sendServiceState(false, error.message ?: "не удалось создать аудиоустройства")
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return
         }
-        input = inRecord; output = outTrack
+        input = inRecord
+        output = outTrack
         try {
             if (inRecord.state != AudioRecord.STATE_INITIALIZED || outTrack.state != AudioTrack.STATE_INITIALIZED) throw IllegalStateException("аудиоустройства не инициализированы")
             outTrack.setVolume(1.0f)
-            inRecord.startRecording(); outTrack.play()
+            inRecord.startRecording()
+            outTrack.play()
             if (inRecord.recordingState != AudioRecord.RECORDSTATE_RECORDING || outTrack.playState != AudioTrack.PLAYSTATE_PLAYING) throw IllegalStateException("аудиопоток не запущен")
             running = true
             updateNotification()
             sendServiceState(true, "")
         } catch (error: Exception) {
             try { inRecord.release(); outTrack.release() } catch (_: Exception) { }
-            input = null; output = null; sendServiceState(false, error.message ?: "не удалось запустить микрофон")
-            stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); return
+            input = null
+            output = null
+            sendServiceState(false, error.message ?: "не удалось запустить микрофон")
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            return
         }
         worker = Thread {
             val pcm = ShortArray(bufferSize / 2)
@@ -285,6 +300,8 @@ class ListeningService : Service() {
                         val sample = pcm[i] / 32768f
                         // Стабильный live-тракт: полосы не могут обнулить звук из-за коэффициентов.
                         var outSample = sample * reductionGain * gain * eqGain * customGain
+                        for (filter in filters) outSample = filter.process(outSample)
+                        outSample = outSample.coerceIn(-1f, 1f)
                         // fade-in to avoid click on start
                         if (fadeInSamples < fadeInLength) {
                             outSample *= (fadeInSamples.toFloat() / fadeInLength)
@@ -332,7 +349,7 @@ class ListeningService : Service() {
             if (recorder == null) {
                 val directory = getExternalFilesDir("recordings") ?: filesDir
                 directory.mkdirs()
-                val stamp = SimpleDateFormat("dd.MM.yy_HH.mm.ss", Locale.US).format(Date())
+                val stamp = SimpleDateFormat("dd.MM.yy_HH.mm.ss.SSS", Locale.US).format(Date())
                 val extension = if (recordingFormat == 1) "m4a" else "wav"
                 val file = File(directory, "kas_$stamp.$extension")
                 recordingFile = file.absolutePath; recordingStarted = System.currentTimeMillis(); recorder = if (recordingFormat == 1) AacRecorder(file) else WavWriter(file)
