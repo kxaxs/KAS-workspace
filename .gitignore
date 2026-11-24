@@ -72,3 +72,15 @@ artifacts/Kas-opределитель/
 artifacts/KAS-timer/
 backups/
 downloads/
+
+# Проекты со своим репозиторием — корень их не отслеживает
+artifacts/KAS-прослушка/
+artifacts/KAS-Motion-Detector/
+unciv-work/
+
+# Логи и служебный мусор
+*.log
+_preview.pdf
+analyze*.py
+analyze*.ps1
+Core.lua.restored
