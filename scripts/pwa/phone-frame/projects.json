@@ -15,7 +15,7 @@
       "title": "KAS-active",
       "dir": "artifacts/KAS-aktive",
       "build": "build",
-      "version": "1.0.48"
+      "version": "1.0.53"
     },
     "KAS-timer": {
       "port": 4176,
